@@ -6,3 +6,8 @@ cryptography
 httpx
 apscheduler
 python-dotenv
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv==1.0.1
+MetaTrader5; sys_platform 
