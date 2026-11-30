@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuantEdge Pro — Institutional Trading Journal & Quantitative Analytics</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    fontFamily: {
+      display: ['Plus Jakarta Sans', 'sans-serif'],
+      sans: ['Inter', 'sans-serif'],
+      mono: ['JetBrains Mono', 'monospace'],
+    },
+    colors: {
+      obsidian: '#06090F', surface: '#0D121D', surfaceHover: '#131B2B',
+      emeraldEdge: '#10B981', roseRisk: '#F43F5E', cyanCurve: '#06B6D4',
+      indigoPro: '#6366F1', amberWarn: '#F59E0B',
+    },
+    transitionTimingFunction: { 'expo-out': 'cubic-bezier(0.16, 1, 0.3, 1)' }
+  } }
+}
+</script>
+
+<style>
+:root { --border-hairline: rgba(255,255,255,.08); --inner-highlight: inset 0 1px 0 0 rgba(255,255,255,.05); }
+body { background:#06090F; color:#E2E8F0; font-feature-settings:"cv02","cv03","cv04","cv11"; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.saas-card {
+  background:#0D121D; border:1px solid var(--border-hairline);
+  box-shadow: var(--inner-highlight), 0 10px 30px -15px rgba(0,0,0,.7);
+  transition: transform .25s cubic-bezier(.16,1,.3,1), background-color .2s ease, border-color .2s ease;
+}
+.saas-card-interactive:hover { background:#131B2B; border-color:rgba(255,255,255,.14); transform: translateY(-2px); }
+.hero-glow-emerald { background: radial-gradient(120% 100% at 50% 0%, rgba(16,185,129,.11) 0%, rgba(13,18,29,0) 70%), #0D121D; }
+.hero-glow-cyan { background: radial-gradient(120% 100% at 50% 0%, rgba(6,182,212,.11) 0%, rgba(13,18,29,0) 70%), #0D121D; }
+.hero-glow-indigo { background: radial-gradient(120% 100% at 50% 0%, rgba(99,102,241,.12) 0%, rgba(13,18,29,0) 70%), #0D121D; }
+.glass-header { background: rgba(6,9,15,.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom:1px solid var(--border-hairline); }
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:#06090F; }
+::-webkit-scrollbar-thumb { background:#1E293B; border-radius:999px; }
+::-webkit-scrollbar-thumb:hover { background:#334155; }
+.view-section { display:none; animation: fadeSlideIn .28s cubic-bezier(.16,1,.3,1); }
+.view-section.active { display:block; }
+@keyframes fadeSlideIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.typing-dot { animation: typingPulse 1.4s infinite ease-in-out both; }
+.typing-dot:nth-child(1){animation-delay:-.32s} .typing-dot:nth-child(2){animation-delay:-.16s}
+@keyframes typingPulse { 0%,80%,100%{transform:scale(.4);opacity:.4} 40%{transform:scale(1);opacity:1} }
+</style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-cyan-500/30 selection:text-cyan-100 pb-20 lg:pb-0">
+
+<div id="toast-stack" class="fixed bottom-20 lg:bottom-6 left-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+<!-- ============ SIDEBAR ============ -->
+<aside id="desktop-sidebar" class="hidden lg:flex flex-col justify-between w-64 shrink-0 border-r border-white/[0.08] bg-[#080C14] sticky top-0 h-screen transition-all duration-300 ease-expo-out z-30">
+  <div class="p-4 space-y-6">
+    <div class="flex items-center justify-between px-1">
+      <div class="flex items-center gap-3 overflow-hidden">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-emerald-400 p-[1px] shrink-0 shadow-lg shadow-cyan-500/15">
+          <div class="w-full h-full bg-[#080C14] rounded-[11px] flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <path d="M3 17L9 11L13 15L21 7" stroke="url(#g1)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 7H21V12" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs><linearGradient id="g1" x1="3" y1="17" x2="21" y2="7"><stop stop-color="#06B6D4"/><stop offset="1" stop-color="#10B981"/></linearGradient></defs>
+            </svg>
+          </div>
+        </div>
+        <div class="sidebar-label truncate">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold text-white tracking-tight text-base">QuantEdge</span>
+            <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider rounded bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">PRO</span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium">Institutional Suite</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebar()" class="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-white/[0.05] cursor-pointer">
+        <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-label rounded-xl bg-surface border border-white/[0.08] p-3 shadow-inner">
+      <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+        <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Live Equity</span>
+        <span id="sidebar-roi-badge" class="font-mono text-[10px] font-semibold text-emerald-400">+0.0%</span>
+      </div>
+      <div id="sidebar-equity-val" class="font-mono font-bold text-lg text-white tabular-nums">$10,000.00</div>
+    </div>
+
+    <button onclick="openExecutionModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-semibold text-xs flex items-center justify-between shadow-lg shadow-emerald-500/20 cursor-pointer">
+      <span class="flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.4]"></i><span class="sidebar-label">Log Execution</span></span>
+      <kbd class="sidebar-label px-1.5 py-0.5 text-[10px] font-mono font-bold bg-black/20 rounded">N</kbd>
+    </button>
+
+    <nav class="space-y-1">
+      <div class="sidebar-label px-2 pb-1 text-[10px] font-mono uppercase tracking-widest text-slate-500">Analytics</div>
+      <button onclick="switchView('overview')" id="side-nav-overview" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium bg-white/[0.08] text-white border border-white/[0.09] cursor-pointer">
+        <span class="flex items-center gap-3"><i data-lucide="layout-dashboard" class="w-4 h-4 text-cyan-400 shrink-0"></i><span class="sidebar-label">Executive Overview</span></span>
+      </button>
+      <button onclick="switchView('calendar')" id="side-nav-calendar" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.04] cursor-pointer">
+        <span class="flex items-center gap-3"><i data-lucide="calendar-days" class="w-4 h-4 text-emerald-400 shrink-0"></i><span class="sidebar-label">Win/Loss Calendar</span></span>
+        <span id="sidebar-cal-wl" class="sidebar-label px-1.5 py-0.5 text-[10px] font-mono rounded bg-emerald-500/10 text-emerald-400 tabular-nums">0W/0L</span>
+      </button>
+      <button onclick="switchView('ledger')" id="side-nav-ledger" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.04] cursor-pointer">
+        <span class="flex items-center gap-3"><i data-lucide="table-2" class="w-4 h-4 shrink-0"></i><span class="sidebar-label">Execution Ledger</span></span>
+        <span id="sidebar-trade-count" class="sidebar-label px-1.5 py-0.5 text-[10px] font-mono rounded bg-white/[0.06] text-slate-300 tabular-nums">0</span>
+      </button>
+      <button onclick="switchView('attribution')" id="side-nav-attribution" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.04] cursor-pointer">
+        <i data-lucide="layers" class="w-4 h-4 shrink-0"></i><span class="sidebar-label">Edge & Attribution</span>
+      </button>
+      <button onclick="switchView('discipline')" id="side-nav-discipline" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.04] cursor-pointer">
+        <i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i><span class="sidebar-label">Discipline & Leaks</span>
+      </button>
+      <button onclick="switchView('ai')" id="side-nav-ai" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.04] cursor-pointer">
+        <span class="flex items-center gap-3"><i data-lucide="bot" class="w-4 h-4 text-indigo-400 shrink-0"></i><span class="sidebar-label">AI Quant Chatbot</span></span>
+        <span class="sidebar-label px-1.5 py-0.5 text-[9px] font-mono font-bold rounded bg-indigo-500/20 text-indigo-300">LIVE</span>
+      </button>
+      <button onclick="switchView('brokers')" id="side-nav-brokers" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.04] cursor-pointer">
+        <span class="flex items-center gap-3"><i data-lucide="server" class="w-4 h-4 text-cyan-400 shrink-0"></i><span class="sidebar-label">MT5 Brokers</span></span>
+        <span id="sidebar-broker-count" class="sidebar-label px-1.5 py-0.5 text-[10px] font-mono rounded bg-cyan-500/10 text-cyan-400 tabular-nums">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="p-4 border-t border-white/[0.08] space-y-2">
+    <button onclick="openCsvDrawer()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.04] cursor-pointer">
+      <i data-lucide="database" class="w-4 h-4 shrink-0"></i><span class="sidebar-label">Import / Export CSV</span>
+    </button>
+    <button onclick="resetDemoData()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-amber-400 hover:bg-white/[0.04] cursor-pointer">
+      <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i><span class="sidebar-label">Reset Demo Data</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ============ MOBILE NAV ============ -->
+<nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-header border-t border-white/[0.08] px-1.5 py-1.5 flex items-center justify-around">
+  <button onclick="switchView('overview')" id="mob-nav-overview" class="flex flex-col items-center gap-1 py-1 px-1.5 text-cyan-400"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="text-[10px] font-medium">Overview</span></button>
+  <button onclick="switchView('calendar')" id="mob-nav-calendar" class="flex flex-col items-center gap-1 py-1 px-1.5 text-slate-400"><i data-lucide="calendar-days" class="w-4 h-4"></i><span class="text-[10px] font-medium">Calendar</span></button>
+  <button onclick="switchView('ledger')" id="mob-nav-ledger" class="flex flex-col items-center gap-1 py-1 px-1.5 text-slate-400"><i data-lucide="table-2" class="w-4 h-4"></i><span class="text-[10px] font-medium">Ledger</span></button>
+  <button onclick="openExecutionModal()" class="flex items-center justify-center w-10 h-10 -mt-5 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 shadow-lg shadow-emerald-500/30"><i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i></button>
+  <button onclick="switchView('brokers')" id="mob-nav-brokers" class="flex flex-col items-center gap-1 py-1 px-1.5 text-slate-400"><i data-lucide="server" class="w-4 h-4"></i><span class="text-[10px] font-medium">MT5</span></button>
+  <button onclick="switchView('attribution')" id="mob-nav-attribution" class="flex flex-col items-center gap-1 py-1 px-1.5 text-slate-400"><i data-lucide="layers" class="w-4 h-4"></i><span class="text-[10px] font-medium">Edges</span></button>
+  <button onclick="switchView('discipline')" id="mob-nav-discipline" class="flex flex-col items-center gap-1 py-1 px-1.5 text-slate-400"><i data-lucide="shield-alert" class="w-4 h-4"></i><span class="text-[10px] font-medium">Leaks</span></button>
+  <button onclick="switchView('ai')" id="mob-nav-ai" class="flex flex-col items-center gap-1 py-1 px-1.5 text-slate-400"><i data-lucide="bot" class="w-4 h-4"></i><span class="text-[10px] font-medium">AI</span></button>
+</nav>
+
+<!-- ============ MAIN ============ -->
+<div class="flex-1 flex flex-col min-w-0">
+  <header class="sticky top-0 z-20 glass-header px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="lg:hidden flex items-center gap-2">
+        <span class="font-display font-bold text-white text-base">QuantEdge</span>
+        <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">PRO</span>
+      </div>
+      <div class="hidden lg:block">
+        <h1 id="header-view-title" class="font-display font-bold text-base text-white tracking-tight">Executive Overview</h1>
+        <p id="header-view-subtitle" class="text-xs text-slate-400">Real-time statistical edge, equity curve telemetry & risk attribution</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2.5 sm:gap-3">
+      <div class="flex items-center gap-2 bg-surface border border-white/[0.08] rounded-xl px-3 py-1.5">
+        <span class="text-[11px] text-slate-400 hidden sm:inline">Base Capital:</span>
+        <span class="text-xs font-mono text-slate-500">$</span>
+        <input type="number" id="starting-balance-input" value="10000" min="100" step="500"
+          class="w-20 bg-transparent font-mono text-xs font-semibold text-white tabular-nums focus:outline-none focus:text-cyan-400"
+          onchange="updateStartingBalance()">
+      </div>
+      <button onclick="toggleFloatingChatDrawer()" class="p-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 hover:text-white flex items-center gap-1.5 cursor-pointer">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span class="hidden md:inline text-xs font-mono font-semibold">Ask AI</span>
+      </button>
+      <button onclick="openCsvDrawer()" class="p-2 rounded-xl bg-surface hover:bg-surfaceHover border border-white/[0.08] text-slate-300 hover:text-white cursor-pointer">
+        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+      </button>
+      <button onclick="openExecutionModal()" class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-xs font-semibold text-white cursor-pointer">
+        <i data-lucide="plus" class="w-3.5 h-3.5 text-emerald-400"></i><span>Log Trade</span>
+        <kbd class="ml-1 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-obsidian rounded border border-white/[0.08]">⌘K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6">
+    <!-- OVERVIEW -->
+    <section id="view-overview" class="view-section active space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="saas-card saas-card-interactive hero-glow-emerald rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Net Realized P&L</span>
+            <span id="hero-roi-pill" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 tabular-nums">+0.00% ROI</span>
+          </div>
+          <div class="my-3 flex items-baseline justify-between gap-2">
+            <div id="hero-net-pnl" class="font-mono font-bold text-2xl sm:text-3xl text-white tabular-nums">+$0.00</div>
+            <svg id="hero-pnl-sparkline" class="w-20 h-8 overflow-visible" viewBox="0 0 80 32"></svg>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-2 border-t border-white/[0.06] tabular-nums">
+            <span>Total R: <strong id="hero-total-r" class="text-emerald-400">+0.00R</strong></span>
+            <span>Executions: <strong id="hero-total-count" class="text-slate-200">0</strong></span>
+          </div>
+        </div>
+        <div class="saas-card saas-card-interactive hero-glow-cyan rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Profit Factor</span>
+            <span id="hero-pf-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">INSTITUTIONAL &gt; 1.5</span>
+          </div>
+          <div class="my-2 flex items-center justify-between">
+            <div>
+              <div id="hero-pf-val" class="font-mono font-bold text-2xl sm:text-3xl text-white tabular-nums">0.00</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Target benchmark: 1.50+</div>
+            </div>
+            <div class="relative w-12 h-12 flex items-center justify-center">
+              <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
+                <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="4"/>
+                <circle id="hero-pf-ring" cx="22" cy="22" r="18" fill="none" stroke="#06B6D4" stroke-width="4" stroke-dasharray="113.1" stroke-dashoffset="113.1" stroke-linecap="round"/>
+              </svg>
+              <span class="absolute font-mono text-[10px] font-bold text-cyan-400">PF</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-2 border-t border-white/[0.06] tabular-nums">
+            <span>Gross Win: <strong id="hero-gross-win" class="text-emerald-400">+$0</strong></span>
+            <span>Loss: <strong id="hero-gross-loss" class="text-rose-400">-$0</strong></span>
+          </div>
+        </div>
+        <div class="saas-card saas-card-interactive rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Win Rate (Excl. BE)</span>
+            <span id="hero-gross-wr" class="text-[11px] font-mono text-slate-400 tabular-nums">Gross: 0.0%</span>
+          </div>
+          <div class="my-2.5">
+            <div class="flex items-baseline justify-between mb-2">
+              <span id="hero-win-rate" class="font-mono font-bold text-2xl sm:text-3xl text-white tabular-nums">0.0%</span>
+              <span id="hero-wlbe-text" class="text-[11px] font-mono text-slate-400 tabular-nums">0W • 0L • 0BE</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden flex gap-0.5">
+              <div id="bar-seg-win" class="bg-emerald-500 h-full" style="width:0%"></div>
+              <div id="bar-seg-be" class="bg-amber-400 h-full" style="width:0%"></div>
+              <div id="bar-seg-loss" class="bg-rose-500 h-full" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-2 border-t border-white/[0.06]">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Wins</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>BE</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Losses</span>
+          </div>
+        </div>
+        <div class="saas-card saas-card-interactive hero-glow-indigo rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Statistical Expectancy</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-indigo-500/15 text-indigo-400 border border-indigo-500/25">EDGE / TRADE</span>
+          </div>
+          <div class="my-3 flex items-baseline gap-2.5">
+            <div id="hero-exp-dollar" class="font-mono font-bold text-2xl sm:text-3xl text-emerald-400 tabular-nums">+$0.00</div>
+            <div id="hero-exp-r" class="font-mono font-semibold text-sm text-indigo-300 tabular-nums">(+0.00R)</div>
+          </div>
+          <div class="text-[11px] text-slate-400 pt-2 border-t border-white/[0.06] flex items-center justify-between">
+            <span>Expected return per execution</span>
+            <i data-lucide="activity" class="w-3.5 h-3.5 text-indigo-400"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="saas-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span>Realized Reward : Risk</span>
+            <span id="sec-planned-rr" class="font-mono text-[11px] text-slate-500 tabular-nums">Plan: 1:2.0</span>
+          </div>
+          <div id="sec-realized-rr" class="font-mono font-bold text-xl text-white tabular-nums mb-2">0.00 : 1</div>
+          <div class="w-full h-1.5 rounded-full bg-rose-500/30 overflow-hidden flex">
+            <div id="rr-ratio-bar" class="bg-cyan-400 h-full" style="width:50%"></div>
+          </div>
+        </div>
+        <div class="saas-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span>Max Drawdown</span>
+            <span id="sec-dd-status" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400">AT PEAK</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="sec-dd-dollar" class="font-mono font-bold text-xl text-rose-400 tabular-nums">-$0.00</span>
+            <span id="sec-dd-pct" class="font-mono text-xs text-rose-400/80 tabular-nums">(-0.00%)</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-1.5">Peak-to-trough equity contraction</div>
+        </div>
+        <div class="saas-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400 mb-2">Avg Win vs. Avg Loss</div>
+          <div class="grid grid-cols-2 gap-3 font-mono tabular-nums">
+            <div>
+              <div id="sec-avg-win-d" class="text-sm font-bold text-emerald-400">+$0.00</div>
+              <div id="sec-avg-win-r" class="text-[11px] text-emerald-400/75">+0.00R</div>
+            </div>
+            <div class="border-l border-white/[0.08] pl-3">
+              <div id="sec-avg-loss-d" class="text-sm font-bold text-rose-400">-$0.00</div>
+              <div id="sec-avg-loss-r" class="text-[11px] text-rose-400/75">-0.00R</div>
+            </div>
+          </div>
+        </div>
+        <div class="saas-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span>Streak Telemetry</span>
+            <span id="sec-cur-streak" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-white/[0.06] text-slate-300">Flat</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 font-mono tabular-nums">
+            <div>
+              <span class="text-[10px] text-slate-500 block font-sans">Max Wins</span>
+              <span id="sec-max-win-streak" class="text-base font-bold text-emerald-400">0W</span>
+            </div>
+            <div class="border-l border-white/[0.08] pl-3">
+              <span class="text-[10px] text-slate-500 block font-sans">Max Losses</span>
+              <span id="sec-max-loss-streak" class="text-base font-bold text-rose-400">0L</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="saas-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-display font-bold text-base text-white">Performance Telemetry Studio</h2>
+              <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">LIVE</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Cumulative equity progression & R-multiple curve</p>
+          </div>
+          <div class="inline-flex p-1 rounded-xl bg-obsidian border border-white/[0.08] self-start">
+            <button onclick="setMainChartMode('equity')" id="chart-tab-equity" class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-surfaceHover text-cyan-400 transition cursor-pointer">Equity ($)</button>
+            <button onclick="setMainChartMode('rmultiple')" id="chart-tab-rmultiple" class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-white transition cursor-pointer">Cumulative R</button>
+          </div>
+        </div>
+        <div class="relative w-full h-72 sm:h-80"><canvas id="mainTelemetryChart"></canvas></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 saas-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-display font-bold text-sm text-white">Win / Loss Calendar</h3>
+                <span id="mini-cal-month-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-white/[0.06] text-cyan-400">—</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">Click any date to inspect trades</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg bg-obsidian border border-white/[0.08] text-slate-400 hover:text-white cursor-pointer"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+              <button onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg bg-obsidian border border-white/[0.08] text-slate-400 hover:text-white cursor-pointer"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+              <button onclick="switchView('calendar')" class="ml-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[11px] font-mono font-semibold text-emerald-400 flex items-center gap-1 cursor-pointer">
+                <span>Full View</span><i data-lucide="maximize-2" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-mono uppercase text-slate-500 mb-1.5">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div id="mini-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+          <div class="mt-4 pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400 tabular-nums">
+            <span id="heatmap-green-days" class="text-emerald-400">Winning Days: 0</span>
+            <span id="heatmap-red-days" class="text-rose-400">Losing Days: 0</span>
+            <span id="mini-cal-net" class="font-bold text-white">Month: $0</span>
+          </div>
+        </div>
+        <div class="lg:col-span-6 saas-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display font-bold text-sm text-white">Recent Executions</h3>
+              <p class="text-xs text-slate-400">Latest 6 logged positions</p>
+            </div>
+            <button onclick="switchView('ledger')" class="text-xs font-medium text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer">
+              <span>View Full Ledger</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/[0.08] text-[10px] font-mono uppercase tracking-wider text-slate-500">
+                  <th class="py-2 pr-3">Ticker</th><th class="py-2 px-3">Setup</th><th class="py-2 px-3">Session</th>
+                  <th class="py-2 px-3 text-right">R-Mult</th><th class="py-2 pl-3 text-right">Net P&L</th>
+                </tr>
+              </thead>
+              <tbody id="recent-trades-tbody" class="divide-y divide-white/[0.05] text-xs font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section id="view-calendar" class="view-section space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h2 id="full-cal-month-title" class="font-display font-bold text-xl text-white">—</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">WIN / LOSS TELEMETRY</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Daily realized P&L, Win/Loss breakdown, and R-multiple execution calendar</p>
+        </div>
+        <div class="flex items-center gap-2 self-start">
+          <button onclick="changeCalendarMonth(-1)" class="px-3 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-white/[0.08] text-xs font-mono text-slate-300 hover:text-white flex items-center gap-1 cursor-pointer">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i><span>Prev</span>
+          </button>
+          <button onclick="jumpToLatestTradeMonth()" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-xs font-mono font-semibold text-cyan-300 cursor-pointer">Latest Active Month</button>
+          <button onclick="changeCalendarMonth(1)" class="px-3 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-white/[0.08] text-xs font-mono text-slate-300 hover:text-white flex items-center gap-1 cursor-pointer">
+            <span>Next</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 font-mono tabular-nums">
+        <div class="saas-card rounded-2xl p-4"><span class="text-[11px] font-sans text-slate-400 block">Monthly Net P&L</span><div id="cal-stat-net" class="text-lg font-bold text-emerald-400 mt-1">+$0.00</div><span id="cal-stat-r" class="text-[11px] text-slate-400">+0.00R Total</span></div>
+        <div class="saas-card rounded-2xl p-4"><span class="text-[11px] font-sans text-slate-400 block">Green vs. Red Days</span><div class="flex items-baseline gap-2 mt-1"><span id="cal-stat-win-days" class="text-lg font-bold text-emerald-400">0W</span><span class="text-slate-600">/</span><span id="cal-stat-loss-days" class="text-lg font-bold text-rose-400">0L</span></div><span id="cal-stat-day-wr" class="text-[11px] text-slate-400">0% Green Day Rate</span></div>
+        <div class="saas-card rounded-2xl p-4"><span class="text-[11px] font-sans text-slate-400 block">Monthly Trade Win Rate</span><div id="cal-stat-trade-wr" class="text-lg font-bold text-white mt-1">0.0%</div><span id="cal-stat-trade-wl" class="text-[11px] text-slate-400">0W • 0L • 0BE</span></div>
+        <div class="saas-card rounded-2xl p-4"><span class="text-[11px] font-sans text-slate-400 block">Best Trading Day</span><div id="cal-stat-best-day" class="text-lg font-bold text-emerald-400 mt-1">+$0.00</div><span id="cal-stat-best-date" class="text-[11px] text-slate-500">—</span></div>
+        <div class="saas-card rounded-2xl p-4 col-span-2 sm:col-span-1"><span class="text-[11px] font-sans text-slate-400 block">Worst Trading Day</span><div id="cal-stat-worst-day" class="text-lg font-bold text-rose-400 mt-1">-$0.00</div><span id="cal-stat-worst-date" class="text-[11px] text-slate-500">—</span></div>
+      </div>
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div class="xl:col-span-8 saas-card rounded-2xl p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-white/[0.08]">
+            <span class="text-xs font-medium text-slate-300">Select any date cell to inspect or log executions</span>
+            <div class="flex items-center gap-3 text-[10px] font-mono text-slate-400">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500/30 border border-emerald-400"></span>Win</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-500/30 border border-rose-400"></span>Loss</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-500/25 border border-amber-400"></span>BE</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-2">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div id="full-calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2.5"></div>
+        </div>
+        <div class="xl:col-span-4 saas-card rounded-2xl p-5 sticky top-20 space-y-4">
+          <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-white/[0.08]">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-widest text-cyan-400">Session Breakdown</span>
+              <h3 id="cal-day-panel-title" class="font-display font-bold text-lg text-white mt-0.5">Select a Date</h3>
+              <p id="cal-day-panel-sub" class="text-xs text-slate-400">Click any calendar cell</p>
+            </div>
+            <span id="cal-day-panel-net" class="px-2.5 py-1 rounded-xl font-mono text-xs font-bold bg-white/[0.06] text-slate-300 tabular-nums">$0.00</span>
+          </div>
+          <button id="cal-log-date-btn" onclick="openExecutionModalWithDate()" class="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-semibold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer">
+            <i data-lucide="calendar-plus" class="w-4 h-4 stroke-[2.3]"></i><span>+ Log Win/Loss on This Date</span>
+          </button>
+          <div id="cal-day-trades-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEDGER -->
+    <section id="view-ledger" class="view-section space-y-5">
+      <div class="saas-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="ledger-search-input" onkeyup="renderLedgerTable()" placeholder="Search ticker, setup, session, violation..."
+            class="w-full pl-10 pr-4 py-2 rounded-xl bg-obsidian border border-white/[0.08] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/60">
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-result" onchange="renderLedgerTable()" class="px-3 py-2 rounded-xl bg-obsidian border border-white/[0.08] text-xs text-slate-300 focus:outline-none focus:border-cyan-500">
+            <option value="ALL">Result: All</option><option value="Win">Win Only</option><option value="Loss">Loss Only</option><option value="Breakeven">Breakeven</option>
+          </select>
+          <select id="filter-session" onchange="renderLedgerTable()" class="px-3 py-2 rounded-xl bg-obsidian border border-white/[0.08] text-xs text-slate-300 focus:outline-none focus:border-cyan-500">
+            <option value="ALL">Session: All</option><option value="NY">New York</option><option value="London">London</option><option value="Asia">Asia</option>
+          </select>
+          <select id="filter-adherence" onchange="renderLedgerTable()" class="px-3 py-2 rounded-xl bg-obsidian border border-white/[0.08] text-xs text-slate-300 focus:outline-none focus:border-cyan-500">
+            <option value="ALL">Discipline: All</option><option value="Yes">A+ Adherent</option><option value="No">Violations</option>
+          </select>
+          <select id="filter-source" onchange="renderLedgerTable()" class="px-3 py-2 rounded-xl bg-obsidian border border-white/[0.08] text-xs text-slate-300 focus:outline-none focus:border-cyan-500">
+            <option value="ALL">Source: All</option><option value="manual">Manual</option><option value="csv">CSV</option><option value="mt5">MT5</option>
+          </select>
+          <button onclick="exportTradesCSV()" class="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-slate-200 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i><span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+      <div class="saas-card rounded-2xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-300">Click any row for execution telemetry inspection</span>
+          <span id="ledger-showing-count" class="text-xs font-mono text-slate-400 tabular-nums">—</span>
+        </div>
+        <div class="overflow-x-auto max-h-[620px]">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-[#090D16] border-b border-white/[0.08] text-[10px] font-mono uppercase tracking-wider text-slate-400 z-10">
+              <tr>
+                <th class="py-3.5 px-4 cursor-pointer hover:text-white" onclick="sortLedger('id')">#</th>
+                <th class="py-3.5 px-4 cursor-pointer hover:text-white" onclick="sortLedger('date')">Date</th>
+                <th class="py-3.5 px-4 cursor-pointer hover:text-white" onclick="sortLedger('asset')">Asset</th>
+                <th class="py-3.5 px-4">Side</th>
+                <th class="py-3.5 px-4 cursor-pointer hover:text-white" onclick="sortLedger('setup')">Setup</th>
+                <th class="py-3.5 px-4">Session</th>
+                <th class="py-3.5 px-4 text-right cursor-pointer hover:text-white" onclick="sortLedger('riskAmount')">Risk</th>
+                <th class="py-3.5 px-4 text-center">Outcome</th>
+                <th class="py-3.5 px-4 text-right cursor-pointer hover:text-white" onclick="sortLedger('realizedR')">R-Mult</th>
+                <th class="py-3.5 px-4 text-right cursor-pointer hover:text-white" onclick="sortLedger('netPnL')">Net P&L</th>
+                <th class="py-3.5 px-4">Discipline</th>
+                <th class="py-3.5 px-4 text-center">Source</th>
+                <th class="py-3.5 px-4 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-full-tbody" class="divide-y divide-white/[0.05] text-xs font-mono tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTRIBUTION -->
+    <section id="view-attribution" class="view-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display font-bold text-lg text-white">Edge & Attribution Matrix</h2>
+          <p class="text-xs text-slate-400">Isolate where your strategy generates positive expectancy vs. capital drag</p>
+        </div>
+        <div class="inline-flex p-1 rounded-xl bg-surface border border-white/[0.08] self-start">
+          <button onclick="setAttributionGroup('setup')" id="attr-btn-setup" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.09] text-white transition cursor-pointer">Setup</button>
+          <button onclick="setAttributionGroup('direction')" id="attr-btn-direction" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">Direction</button>
+          <button onclick="setAttributionGroup('day')" id="attr-btn-day" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">Day</button>
+          <button onclick="setAttributionGroup('session')" id="attr-btn-session" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">Session</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 saas-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/[0.08] bg-[#090D16] text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                  <th class="py-3.5 px-5">Segment</th><th class="py-3.5 px-3 text-right">Trades</th><th class="py-3.5 px-4">Win Rate</th>
+                  <th class="py-3.5 px-3 text-right">PF</th><th class="py-3.5 px-3 text-right">Avg R</th><th class="py-3.5 px-5 text-right">Net P&L</th>
+                </tr>
+              </thead>
+              <tbody id="attribution-tbody" class="divide-y divide-white/[0.06] text-xs font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="lg:col-span-5 saas-card rounded-2xl p-5">
+          <h3 class="font-display font-bold text-sm text-white">Net Alpha Attribution ($)</h3>
+          <p class="text-xs text-slate-400 mb-4">Dollar contribution by selected dimension</p>
+          <div class="relative w-full h-64"><canvas id="attributionBarChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISCIPLINE -->
+    <section id="view-discipline" class="view-section space-y-6">
+      <div>
+        <h2 class="font-display font-bold text-lg text-white">Behavioral Risk & Leak Simulator</h2>
+        <p class="text-xs text-slate-400">Quantifying the financial cost of unforced rule violations</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="saas-card hero-glow-emerald rounded-2xl p-6 border-emerald-500/25">
+          <div class="flex items-center justify-between mb-5">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>A+ RULE ADHERENCE
+            </span>
+            <span id="disc-yes-trades" class="font-mono text-xs text-slate-400 tabular-nums">0 Executions</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono tabular-nums">
+            <div><span class="text-[11px] font-sans text-slate-400 block">Clean Net P&L</span><span id="disc-yes-pnl" class="text-lg font-bold text-emerald-400">+$0</span></div>
+            <div><span class="text-[11px] font-sans text-slate-400 block">Total R</span><span id="disc-yes-r" class="text-lg font-bold text-white">+0.00R</span></div>
+            <div><span class="text-[11px] font-sans text-slate-400 block">Win Rate</span><span id="disc-yes-wr" class="text-lg font-bold text-emerald-400">0.0%</span></div>
+            <div><span class="text-[11px] font-sans text-slate-400 block">Profit Factor</span><span id="disc-yes-pf" class="text-lg font-bold text-cyan-400">0.00</span></div>
+          </div>
+        </div>
+        <div class="saas-card rounded-2xl p-6 border-rose-500/25" style="background:radial-gradient(120% 100% at 50% 0%,rgba(244,63,94,.1) 0%,rgba(13,18,29,0) 70%),#0D121D;">
+          <div class="flex items-center justify-between mb-5">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+              <i data-lucide="alert-octagon" class="w-3.5 h-3.5"></i>RULE VIOLATIONS
+            </span>
+            <span id="disc-no-trades" class="font-mono text-xs text-slate-400 tabular-nums">0 Executions</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 font-mono tabular-nums mb-4">
+            <div><span class="text-[11px] font-sans text-slate-400 block">Capital Leaked</span><span id="disc-no-pnl" class="text-lg font-bold text-rose-400">-$0</span></div>
+            <div><span class="text-[11px] font-sans text-slate-400 block">R Leaked</span><span id="disc-no-r" class="text-lg font-bold text-rose-400">-0.00R</span></div>
+            <div><span class="text-[11px] font-sans text-slate-400 block">Violation WR</span><span id="disc-no-wr" class="text-lg font-bold text-slate-300">0.0%</span></div>
+          </div>
+          <div id="violation-tag-breakdown" class="flex flex-wrap gap-2 pt-3 border-t border-white/[0.08]"></div>
+        </div>
+      </div>
+      <div class="saas-card hero-glow-indigo rounded-2xl p-6 border-indigo-500/30">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">WHAT-IF</span>
+              <h3 class="font-display font-bold text-base text-white">Simulated Zero-Violation Performance</h3>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Toggle off leak tags to see your equity curve without those mistakes</p>
+          </div>
+          <button onclick="resetSimulatorFilters()" class="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-xs font-mono text-slate-300 cursor-pointer self-start">Reset</button>
+        </div>
+        <div id="simulator-toggle-pills" class="flex flex-wrap gap-2 mb-6"></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono tabular-nums">
+          <div class="p-4 rounded-xl bg-obsidian border border-white/[0.08]"><span class="text-xs font-sans text-slate-400">Actual Net P&L</span><div id="sim-actual-pnl" class="text-xl font-bold text-slate-200 mt-1">+$0.00</div></div>
+          <div class="p-4 rounded-xl bg-obsidian border border-emerald-500/30"><span class="text-xs font-sans text-emerald-400">Simulated Clean P&L</span><div class="flex items-baseline gap-2 mt-1"><span id="sim-clean-pnl" class="text-xl font-bold text-emerald-400">+$0.00</span><span id="sim-delta-pnl" class="text-xs text-emerald-300">(+$0.00)</span></div></div>
+          <div class="p-4 rounded-xl bg-obsidian border border-cyan-500/30"><span class="text-xs font-sans text-cyan-400">Simulated WR & PF</span><div class="flex items-baseline gap-3 mt-1"><span id="sim-clean-wr" class="text-xl font-bold text-white">0.0%</span><span id="sim-clean-pf" class="text-xs text-cyan-300">PF: 0.00</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI -->
+    <section id="view-ai" class="view-section space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-display font-bold text-lg text-white">AI Quant Coach</h2>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">LOCAL RULES ENGINE</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Ask questions against your live win/loss ledger, profit factor & behavioral leaks</p>
+        </div>
+        <div class="flex items-center gap-2 self-start">
+          <button onclick="clearAiChatHistory()" class="px-3 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-white/[0.08] text-xs font-mono text-slate-300 hover:text-white flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Clear</span>
+          </button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 saas-card hero-glow-indigo rounded-2xl border-indigo-500/30 flex flex-col overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-white/[0.08] bg-[#090D16]/80 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300"><i data-lucide="bot" class="w-4 h-4"></i></div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-bold text-xs text-white">QuantEdge AI Copilot</span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                </div>
+                <span id="ai-context-status" class="text-[11px] font-mono text-slate-400">Synced with live ledger</span>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">rules-v1</span>
+          </div>
+          <div id="main-ai-chat-feed" class="p-5 space-y-4 h-[400px] overflow-y-auto scroll-smooth"></div>
+          <div class="px-4 py-2.5 border-t border-white/[0.06] bg-[#080C14] flex items-center gap-2 overflow-x-auto">
+            <span class="text-[10px] font-mono uppercase text-slate-500 shrink-0">Prompts:</span>
+            <button onclick="sendQuickPrompt('Audit my biggest losses and tell me what pattern caused them.')" class="px-2.5 py-1 rounded-lg bg-surface hover:bg-surfaceHover border border-white/[0.08] text-[11px] font-mono text-slate-300 hover:text-cyan-300 whitespace-nowrap cursor-pointer">Audit losses</button>
+            <button onclick="sendQuickPrompt('Which setup has the highest expectancy and profit factor?')" class="px-2.5 py-1 rounded-lg bg-surface hover:bg-surfaceHover border border-white/[0.08] text-[11px] font-mono text-slate-300 hover:text-emerald-300 whitespace-nowrap cursor-pointer">Highest expectancy?</button>
+            <button onclick="sendQuickPrompt('How much are rule violations costing me in dollars and R?')" class="px-2.5 py-1 rounded-lg bg-surface hover:bg-surfaceHover border border-white/[0.08] text-[11px] font-mono text-slate-300 hover:text-rose-300 whitespace-nowrap cursor-pointer">Cost of violations?</button>
+            <button onclick="sendQuickPrompt('Build a risk and session plan for next week.')" class="px-2.5 py-1 rounded-lg bg-surface hover:bg-surfaceHover border border-white/[0.08] text-[11px] font-mono text-slate-300 hover:text-indigo-300 whitespace-nowrap cursor-pointer">Next-week plan</button>
+          </div>
+          <form onsubmit="handleMainChatSubmit(event)" class="p-3.5 border-t border-white/[0.08] bg-[#090D16] flex items-center gap-2.5">
+            <input type="text" id="main-ai-chat-input" placeholder="Ask about your win rate, sessions, drawdowns..."
+              class="flex-1 rounded-xl bg-obsidian border border-white/[0.1] px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 cursor-pointer shrink-0">
+              <span>Send</span><i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+          </form>
+        </div>
+        <div class="lg:col-span-4 space-y-4">
+          <div id="ai-recommendations-container" class="space-y-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MT5 BROKERS -->
+    <section id="view-brokers" class="view-section space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-display font-bold text-lg text-white">MT5 Broker Accounts</h2>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">INVESTOR LOGIN</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Auto-sync closed trades & open positions using read-only investor passwords</p>
+        </div>
+        <button onclick="openMt5ConnectModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 font-semibold text-xs flex items-center gap-2 shadow-lg shadow-cyan-500/20 cursor-pointer self-start">
+          <i data-lucide="plug-zap" class="w-4 h-4 stroke-[2.4]"></i><span>Connect MT5 Account</span>
+        </button>
+      </div>
+
+      <div id="mt5-sync-banner" class="hidden rounded-xl border px-4 py-3 text-xs font-mono flex items-center justify-between gap-3"></div>
+
+      <div id="mt5-accounts-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <div id="mt5-empty-state" class="hidden saas-card rounded-2xl p-10 text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400 mb-4">
+          <i data-lucide="server-off" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-display font-bold text-sm text-white mb-1">No MT5 accounts connected yet</h3>
+        <p class="text-xs text-slate-400 mb-5 max-w-sm mx-auto">Link a broker account with its investor password to auto-import every trade. Read-only — your funds are never touched.</p>
+        <button onclick="openMt5ConnectModal()" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-xs font-semibold text-white cursor-pointer">+ Connect Your First Broker</button>
+      </div>
+
+      <div class="saas-card rounded-2xl p-4 flex items-start gap-3 border-emerald-500/20">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+        </div>
+        <div class="text-xs text-slate-400 leading-relaxed">
+          <strong class="text-emerald-300">Investor passwords only.</strong>
+          QuantEdge never asks for or stores your trading password. Investor credentials are read-only, encrypted at rest with Fernet, and never logged. You can revoke access from your broker's client portal at any time.
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ FLOATING AI ============ -->
+<button onclick="toggleFloatingChatDrawer()" id="floating-ai-fab" title="Open AI Quant Coach"
+  class="fixed bottom-20 lg:bottom-6 right-5 z-40 w-13 h-13 p-3.5 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 hover:scale-105 text-white shadow-2xl shadow-indigo-500/35 border border-white/20 flex items-center justify-center cursor-pointer">
+  <i data-lucide="sparkles" class="w-5 h-5"></i>
+  <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#06090F]"></span>
+</button>
+
+<div id="floating-chat-drawer" class="fixed bottom-24 lg:bottom-22 right-4 sm:right-6 z-50 hidden w-[calc(100vw-2rem)] sm:w-96 rounded-2xl bg-[#0B101B] border border-indigo-500/35 shadow-2xl shadow-black/90 overflow-hidden flex-col">
+  <div class="px-4 py-3 bg-gradient-to-r from-indigo-950/90 to-[#0D121D] border-b border-white/[0.08] flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <i data-lucide="bot" class="w-4 h-4 text-indigo-400"></i>
+      <span class="font-display font-bold text-xs text-white">AI Quant Copilot</span>
+      <span class="px-1.5 py-0.5 text-[9px] font-mono rounded bg-emerald-500/15 text-emerald-400">LIVE</span>
+    </div>
+    <div class="flex items-center gap-1">
+      <button onclick="switchView('ai'); toggleFloatingChatDrawer(false);" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"><i data-lucide="maximize-2" class="w-3.5 h-3.5"></i></button>
+      <button onclick="toggleFloatingChatDrawer(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+    </div>
+  </div>
+  <div id="floating-ai-chat-feed" class="p-4 space-y-3 h-80 overflow-y-auto text-xs"></div>
+  <div class="px-3 py-2 border-t border-white/[0.06] bg-[#080C14] flex gap-1.5 overflow-x-auto">
+    <button onclick="sendQuickPrompt('Summarize my win/loss edge in 3 bullet points.')" class="px-2 py-1 rounded-md bg-surface border border-white/[0.08] text-[10px] font-mono text-slate-300 hover:text-cyan-300 whitespace-nowrap cursor-pointer">Summarize edge</button>
+    <button onclick="sendQuickPrompt('What is my worst performing setup or session?')" class="px-2 py-1 rounded-md bg-surface border border-white/[0.08] text-[10px] font-mono text-slate-300 hover:text-rose-300 whitespace-nowrap cursor-pointer">Worst setup?</button>
+  </div>
+  <form onsubmit="handleFloatingChatSubmit(event)" class="p-2.5 border-t border-white/[0.08] bg-[#090D16] flex items-center gap-2">
+    <input type="text" id="floating-ai-chat-input" placeholder="Ask QuantEdge AI..." class="flex-1 rounded-xl bg-obsidian border border-white/[0.1] px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+    <button type="submit" class="p-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white cursor-pointer"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
+  </form>
+</div>
+
+<!-- ============ EXECUTION MODAL ============ -->
+<div id="execution-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="saas-card rounded-2xl max-w-lg w-full p-6 border-white/[0.14] shadow-2xl">
+    <div class="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400"><i data-lucide="plus-circle" class="w-4 h-4"></i></div>
+        <div>
+          <h3 class="font-display font-bold text-sm text-white">Log Trade Execution</h3>
+          <p class="text-[11px] text-slate-400">Auto-computes R-multiples & equity impact</p>
+        </div>
+      </div>
+      <button onclick="closeExecutionModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <form id="log-execution-form" onsubmit="submitNewExecution(event)" class="mt-4 space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Date</label><input type="date" id="inp-date" required class="w-full rounded-xl bg-obsidian border border-white/[0.1] px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-500"></div>
+        <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Ticker</label><input type="text" id="inp-asset" placeholder="NQ, EUR/USD" required class="w-full rounded-xl bg-obsidian border border-white/[0.1] px-3 py-2 text-xs font-mono text-white uppercase focus:outline-none focus:border-cyan-500"></div>
+        <div class="col-span-2 sm:col-span-1"><label class="block text-[11px] font-mono text-slate-400 mb-1">Session</label><select id="inp-session" class="w-full rounded-xl bg-obsidian border border-white/[0.1] px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-500"><option value="NY">NY</option><option value="London">London</option><option value="Asia">Asia</option></select></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Direction</label>
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-obsidian border border-white/[0.1]">
+            <button type="button" id="seg-dir-long" onclick="setFormDirection('Long')" class="py-1.5 rounded-lg text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-pointer">LONG</button>
+            <button type="button" id="seg-dir-short" onclick="setFormDirection('Short')" class="py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white cursor-pointer">SHORT</button>
+          </div>
+          <input type="hidden" id="inp-direction" value="Long">
+        </div>
+        <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Setup</label><input type="text" id="inp-setup" list="setup-suggestions" placeholder="Breakout" required class="w-full rounded-xl bg-obsidian border border-white/[0.1] px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-500"><datalist id="setup-suggestions"><option value="Breakout"><option value="Pullback"><option value="Trend Continuation"><option value="Mean Reversion"><option value="ORB Reversal"></datalist></div>
+      </div>
+      <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Outcome</label>
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-obsidian border border-white/[0.1]">
+          <button type="button" id="seg-res-win" onclick="setFormResult('Win')" class="py-1.5 rounded-lg text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-pointer">WIN</button>
+          <button type="button" id="seg-res-loss" onclick="setFormResult('Loss')" class="py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white cursor-pointer">LOSS</button>
+          <button type="button" id="seg-res-be" onclick="setFormResult('Breakeven')" class="py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white cursor-pointer">BE</button>
+        </div>
+        <input type="hidden" id="inp-result" value="Win">
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Risk ($)</label><input type="number" id="inp-risk" value="250" min="1" step="1" required oninput="autoCalculateFormR()" class="w-full rounded-xl bg-obsidian border border-white/[0.1] px-3 py-2 text-xs font-mono text-white tabular-nums focus:outline-none focus:border-cyan-500"></div>
+        <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Net P&L ($)</label><input type="number" id="inp-pnl" value="500" step="0.01" required oninput="autoCalculateFormR()" class="w-full rounded-xl bg-obsidian border border-white/[0.1] px-3 py-2 text-xs font-mono text-white tabular-nums focus:outline-none focus:border-cyan-500"></div>
+        <div><label class="block text-[11px] font-mono text-slate-400 mb-1">R</label><input type="number" id="inp-realized-r" value="2.00" step="0.01" required class="w-full rounded-xl bg-surfaceHover border border-white/[0.1] px-3 py-2 text-xs font-mono font-bold text-cyan-400 tabular-nums focus:outline-none"></div>
+      </div>
+      <div class="pt-2 border-t border-white/[0.08] space-y-3">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-medium text-slate-300">Followed Plan Rules?</label>
+          <div class="inline-flex p-1 rounded-xl bg-obsidian border border-white/[0.1]">
+            <button type="button" id="seg-adh-yes" onclick="setFormAdherence('Yes')" class="px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-400 cursor-pointer">YES</button>
+            <button type="button" id="seg-adh-no" onclick="setFormAdherence('No')" class="px-3 py-1 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white cursor-pointer">NO</button>
+          </div>
+          <input type="hidden" id="inp-adherence" value="Yes">
+        </div>
+        <div id="violation-reason-wrapper" class="hidden">
+          <label class="block text-[11px] font-mono text-rose-400 mb-1">Violation Classification</label>
+          <select id="inp-violation-reason" class="w-full rounded-xl bg-obsidian border border-rose-500/40 px-3 py-2 text-xs font-mono text-rose-200 focus:outline-none">
+            <option value="FOMO Entry">FOMO Entry</option><option value="Moved Stop Loss">Moved Stop Loss</option>
+            <option value="Early Exit">Early Exit</option><option value="Revenge Trade">Revenge Trade</option>
+            <option value="Overleveraged">Overleveraged</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-3">
+        <button type="button" onclick="closeExecutionModal()" class="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-medium text-slate-300 cursor-pointer">Cancel</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-semibold text-xs shadow-lg shadow-emerald-500/20 cursor-pointer">Commit Execution</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MT5 CONNECT MODAL ============ -->
+<div id="mt5-connect-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="saas-card rounded-2xl max-w-md w-full p-6 border-white/[0.14] shadow-2xl">
+    <div class="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400"><i data-lucide="plug-zap" class="w-4 h-4"></i></div>
+        <div>
+          <h3 class="font-display font-bold text-sm text-white">Connect MT5 Account</h3>
+          <p class="text-[11px] text-slate-400">Validated live against your broker</p>
+        </div>
+      </div>
+      <button onclick="closeMt5ConnectModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <form id="mt5-connect-form" onsubmit="submitMt5Connect(event)" class="mt-4 space-y-3.5">
+      <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Account Label</label><input type="text" id="mt5-inp-label" placeholder="My Demo Account" required class="w-full rounded-xl bg-obsidian border border-white/[0.1] px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"></div>
+      <div><label class="block text-[11px] font-mono text-slate-400 mb-1">MT5 Login</label><input type="number" id="mt5-inp-login" placeholder="12345678" required min="1" class="w-full rounded-xl bg-obsidian border border-white/[0.1] px-3 py-2 text-xs font-mono text-white tabular-nums focus:outline-none focus:border-cyan-500"></div>
+      <div>
+        <label class="block text-[11px] font-mono text-slate-400 mb-1 flex items-center justify-between"><span>Investor Password</span><span class="text-[10px] text-emerald-400 flex items-center gap-1"><i data-lucide="lock" class="w-3 h-3"></i>Read-only</span></label>
+        <div class="relative">
+          <input type="password" id="mt5-inp-password" placeholder="••••••••" required class="w-full rounded-xl bg-obsidian border border-white/[0.1] px-3 py-2 pr-10 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+          <button type="button" onclick="togglePasswordVisibility('mt5-inp-password', this)" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-slate-500 hover:text-white cursor-pointer"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
+        </div>
+      </div>
+      <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Server</label><input type="text" id="mt5-inp-server" placeholder="ICMarketsSC-Demo" required class="w-full rounded-xl bg-obsidian border border-white/[0.1] px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-500"><p class="text-[10px] text-slate-500 mt-1">Must match your broker's server string exactly.</p></div>
+      <div id="mt5-connect-error" class="hidden rounded-xl px-3 py-2.5 text-[11px] font-mono border"></div>
+      <div class="flex justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
+        <button type="button" onclick="closeMt5ConnectModal()" class="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-medium text-slate-300 cursor-pointer">Cancel</button>
+        <button type="submit" id="mt5-connect-submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 font-semibold text-xs shadow-lg shadow-cyan-500/20 cursor-pointer flex items-center gap-2">
+          <span class="btn-label">Validate & Connect</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 btn-icon"></i>
+          <svg class="btn-spinner hidden w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ CSV DRAWER ============ -->
+<div id="csv-drawer-backdrop" onclick="closeCsvDrawer()" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm"></div>
+<aside id="csv-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-lg bg-[#090D16] border-l border-white/[0.1] p-6 transform translate-x-full transition-transform duration-300 ease-expo-out flex flex-col justify-between">
+  <div class="space-y-4 overflow-y-auto pr-1">
+    <div class="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+      <div><h3 class="font-display font-bold text-base text-white">Bulk CSV Ingestion</h3><p class="text-xs text-slate-400">Paste CSV or pipe-delimited logs</p></div>
+      <button onclick="closeCsvDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="exportTradesCSV()" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-surfaceHover border border-white/[0.1] text-xs font-mono text-cyan-400 flex items-center gap-1.5 cursor-pointer"><i data-lucide="download" class="w-3.5 h-3.5"></i>Download</button>
+      <button onclick="resetDemoData()" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-surfaceHover border border-white/[0.1] text-xs font-mono text-amber-400 flex items-center gap-1.5 cursor-pointer"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>Load Demo</button>
+    </div>
+    <div><label class="block text-[11px] font-mono text-slate-400 mb-1.5">CSV / Pipe-Delimited</label><textarea id="bulk-csv-textarea" rows="15" class="w-full rounded-xl bg-obsidian border border-white/[0.1] p-3.5 text-[11px] font-mono text-slate-300 leading-relaxed focus:outline-none focus:border-cyan-500"></textarea></div>
+  </div>
+  <div class="pt-4 border-t border-white/[0.08] flex items-center justify-end gap-3">
+    <button onclick="closeCsvDrawer()" class="px-4 py-2 rounded-xl bg-white/[0.05] text-xs font-medium text-slate-300 hover:text-white cursor-pointer">Close</button>
+    <button onclick="importBulkCSV()" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs shadow-lg shadow-cyan-500/20 cursor-pointer">Parse & Sync</button>
+  </div>
+</aside>
+
+<script>
+// =========================================================================
+// MT5 SYNC BRIDGE — change this if backend is on a different host
+// =========================================================================
+const MT5_API_BASE = 'http://localhost:8000';
+const MT5_ACCOUNTS_KEY = 'quantedge_mt5_accounts_v1';
+let mt5Accounts = [];
+let mt5SyncTimer = null;
+
+// =========================================================================
+// CORE JOURNAL STATE
+// =========================================================================
+const STORAGE_KEY = 'quantedge_pro_trades_v2';
+const BALANCE_KEY = 'quantedge_pro_balance_v2';
+
+const DEFAULT_TRADES = [
+  { id: 1, date:'2026-10-05', day:'Mon', session:'NY', asset:'NQ', direction:'Long', setup:'Breakout', riskAmount:250, plannedRR:2.5, result:'Win', netPnL:650, realizedR:2.60, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id: 2, date:'2026-10-05', day:'Mon', session:'London', asset:'EUR/USD', direction:'Short', setup:'Pullback', riskAmount:250, plannedRR:2.0, result:'Loss', netPnL:-250, realizedR:-1.00, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id: 3, date:'2026-10-06', day:'Tue', session:'NY', asset:'NVDA', direction:'Long', setup:'Trend Continuation', riskAmount:250, plannedRR:3.0, result:'Win', netPnL:775, realizedR:3.10, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id: 4, date:'2026-10-07', day:'Wed', session:'Asia', asset:'GBP/JPY', direction:'Long', setup:'Mean Reversion', riskAmount:250, plannedRR:2.0, result:'Loss', netPnL:-250, realizedR:-1.00, ruleAdherence:'No', violationReason:'FOMO Entry', source:'manual' },
+  { id: 5, date:'2026-10-07', day:'Wed', session:'NY', asset:'ES', direction:'Short', setup:'Breakout', riskAmount:250, plannedRR:2.5, result:'Win', netPnL:600, realizedR:2.40, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id: 6, date:'2026-10-08', day:'Thu', session:'London', asset:'XAU/USD', direction:'Long', setup:'Pullback', riskAmount:250, plannedRR:2.0, result:'Breakeven', netPnL:0, realizedR:0, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id: 7, date:'2026-10-08', day:'Thu', session:'NY', asset:'BTC/USD', direction:'Long', setup:'Trend Continuation', riskAmount:250, plannedRR:3.0, result:'Win', netPnL:800, realizedR:3.20, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id: 8, date:'2026-10-09', day:'Fri', session:'NY', asset:'TSLA', direction:'Short', setup:'Mean Reversion', riskAmount:250, plannedRR:2.0, result:'Loss', netPnL:-350, realizedR:-1.40, ruleAdherence:'No', violationReason:'Moved Stop Loss', source:'manual' },
+  { id: 9, date:'2026-10-12', day:'Mon', session:'London', asset:'EUR/USD', direction:'Long', setup:'Pullback', riskAmount:250, plannedRR:2.5, result:'Win', netPnL:550, realizedR:2.20, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id:10, date:'2026-10-13', day:'Tue', session:'NY', asset:'NQ', direction:'Long', setup:'Breakout', riskAmount:250, plannedRR:2.5, result:'Win', netPnL:625, realizedR:2.50, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id:11, date:'2026-10-14', day:'Wed', session:'Asia', asset:'SOL/USD', direction:'Short', setup:'Mean Reversion', riskAmount:250, plannedRR:1.8, result:'Loss', netPnL:-250, realizedR:-1.00, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id:12, date:'2026-10-14', day:'Wed', session:'NY', asset:'NVDA', direction:'Long', setup:'Breakout', riskAmount:250, plannedRR:2.0, result:'Loss', netPnL:-250, realizedR:-1.00, ruleAdherence:'No', violationReason:'FOMO Entry', source:'manual' },
+  { id:13, date:'2026-10-15', day:'Thu', session:'London', asset:'GBP/JPY', direction:'Short', setup:'Trend Continuation', riskAmount:250, plannedRR:2.5, result:'Win', netPnL:675, realizedR:2.70, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id:14, date:'2026-10-15', day:'Thu', session:'NY', asset:'ES', direction:'Long', setup:'Pullback', riskAmount:250, plannedRR:2.5, result:'Win', netPnL:575, realizedR:2.30, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id:15, date:'2026-10-16', day:'Fri', session:'NY', asset:'NQ', direction:'Short', setup:'Mean Reversion', riskAmount:250, plannedRR:2.0, result:'Loss', netPnL:-275, realizedR:-1.10, ruleAdherence:'No', violationReason:'Revenge Trade', source:'manual' },
+  { id:16, date:'2026-10-19', day:'Mon', session:'NY', asset:'XAU/USD', direction:'Long', setup:'Trend Continuation', riskAmount:250, plannedRR:3.0, result:'Win', netPnL:725, realizedR:2.90, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id:17, date:'2026-10-20', day:'Tue', session:'London', asset:'EUR/USD', direction:'Short', setup:'Breakout', riskAmount:250, plannedRR:2.0, result:'Loss', netPnL:-250, realizedR:-1.00, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id:18, date:'2026-10-21', day:'Wed', session:'NY', asset:'BTC/USD', direction:'Long', setup:'Pullback', riskAmount:250, plannedRR:2.5, result:'Win', netPnL:600, realizedR:2.40, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id:19, date:'2026-10-22', day:'Thu', session:'NY', asset:'NQ', direction:'Long', setup:'Breakout', riskAmount:250, plannedRR:2.5, result:'Breakeven', netPnL:0, realizedR:0, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id:20, date:'2026-10-23', day:'Fri', session:'Asia', asset:'GBP/JPY', direction:'Short', setup:'Mean Reversion', riskAmount:250, plannedRR:2.0, result:'Loss', netPnL:-300, realizedR:-1.20, ruleAdherence:'No', violationReason:'Overleveraged', source:'manual' },
+  { id:21, date:'2026-10-26', day:'Mon', session:'NY', asset:'SOL/USD', direction:'Long', setup:'Trend Continuation', riskAmount:250, plannedRR:3.0, result:'Win', netPnL:750, realizedR:3.00, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id:22, date:'2026-10-27', day:'Tue', session:'London', asset:'XAU/USD', direction:'Long', setup:'Breakout', riskAmount:250, plannedRR:2.5, result:'Win', netPnL:525, realizedR:2.10, ruleAdherence:'Yes', violationReason:'None', source:'manual' },
+  { id:23, date:'2026-10-28', day:'Wed', session:'NY', asset:'TSLA', direction:'Long', setup:'Pullback', riskAmount:250, plannedRR:2.5, result:'Win', netPnL:225, realizedR:0.90, ruleAdherence:'No', violationReason:'Early Exit', source:'manual' },
+  { id:24, date:'2026-10-29', day:'Thu', session:'NY', asset:'ES', direction:'Short', setup:'Trend Continuation', riskAmount:250, plannedRR:2.5, result:'Win', netPnL:625, realizedR:2.50, ruleAdherence:'Yes', violationReason:'None', source:'manual' }
+];
+
+let trades = [];
+let startingBalance = 10000;
+let mainChartMode = 'equity';
+let mainChartInstance = null;
+let attrBarChartInstance = null;
+let attributionGroup = 'setup';
+let ledgerSort = { key: 'id', asc: false };
+let excludedViolationsInSim = new Set();
+let calYear = 2026, calMonth = 9;
+let selectedCalendarDate = '2026-10-29';
+let aiConversation = [];
+
+// =========================================================================
+// BOOT
+// =========================================================================
+window.onload = function () {
+  lucide.createIcons();
+  loadFromStorage();
+  initCalendarDefaultMonth();
+  initAiChatWelcome();
+  document.getElementById('inp-date').valueAsDate = new Date();
+  refreshAllViews();
+  loadMt5Accounts();
+  renderMt5View();
+  startMt5AutoSync();
+
+  document.addEventListener('keydown', (e) => {
+    const tag = document.activeElement.tagName.toLowerCase();
+    const isInput = ['input','textarea','select'].includes(tag);
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openExecutionModal(); }
+    else if (!isInput && e.key.toLowerCase() === 'n') { e.preventDefault(); openExecutionModal(); }
+    else if (e.key === 'Escape') { closeExecutionModal(); closeCsvDrawer(); closeMt5ConnectModal(); toggleFloatingChatDrawer(false); }
+  });
+};
+
+// =========================================================================
+// STORAGE
+// =========================================================================
+function loadFromStorage() {
+  const savedTrades = localStorage.getItem(STORAGE_KEY);
+  const savedBal = localStorage.getItem(BALANCE_KEY);
+  trades = savedTrades ? JSON.parse(savedTrades) : JSON.parse(JSON.stringify(DEFAULT_TRADES));
+  if (savedBal) {
+    startingBalance = parseFloat(savedBal) || 10000;
+    document.getElementById('starting-balance-input').value = startingBalance;
+  }
+  excludedViolationsInSim = new Set(trades.filter(t => t.ruleAdherence === 'No').map(t => t.violationReason));
+}
+function saveToStorage() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(trades));
+  localStorage.setItem(BALANCE_KEY, String(startingBalance));
+}
+function updateStartingBalance() {
+  startingBalance = parseFloat(document.getElementById('starting-balance-input').value) || 10000;
+  saveToStorage(); refreshAllViews();
+  showToast(`Base capital updated to $${startingBalance.toLocaleString()}`);
+}
+function resetDemoData() {
+  trades = JSON.parse(JSON.stringify(DEFAULT_TRADES));
+  startingBalance = 10000;
+  document.getElementById('starting-balance-input').value = 10000;
+  excludedViolationsInSim = new Set(trades.filter(t => t.ruleAdherence === 'No').map(t => t.violationReason));
+  initCalendarDefaultMonth(); saveToStorage(); refreshAllViews(); syncCsvTextarea();
+  showToast('Restored 24 demo executions.');
+}
+
+// =========================================================================
+// NAV
+// =========================================================================
+const VIEW_META = {
+  overview:    { title:'Executive Overview', sub:'Real-time statistical edge, equity curve & risk attribution' },
+  calendar:    { title:'Win / Loss Calendar', sub:'Daily P&L intensity grid & execution drilldown' },
+  ledger:      { title:'Execution Ledger', sub:'Searchable trade log with inline inspection & CSV sync' },
+  attribution: { title:'Edge & Attribution', sub:'Segmented expectancy & profit factor analysis' },
+  discipline:  { title:'Discipline & Leaks', sub:'Behavioral risk audit & zero-violation simulation' },
+  ai:          { title:'AI Quant Coach', sub:'Interactive rules engine synced to your live trade log' },
+  brokers:     { title:'MT5 Broker Accounts', sub:'Investor-password auto-sync — read-only, encrypted at rest' },
+};
+function switchView(viewId) {
+  ['overview','calendar','ledger','attribution','discipline','ai','brokers'].forEach(v => {
+    document.getElementById(`view-${v}`).classList.remove('active');
+    const s = document.getElementById(`side-nav-${v}`);
+    if (s) s.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.04] cursor-pointer';
+    const m = document.getElementById(`mob-nav-${v}`);
+    if (m) m.className = 'flex flex-col items-center gap-1 py-1 px-1.5 text-slate-400';
+  });
+  document.getElementById(`view-${viewId}`).classList.add('active');
+  const s = document.getElementById(`side-nav-${viewId}`);
+  if (s) s.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium bg-white/[0.08] text-white border border-white/[0.09] cursor-pointer';
+  const m = document.getElementById(`mob-nav-${viewId}`);
+  if (m) m.className = 'flex flex-col items-center gap-1 py-1 px-1.5 text-cyan-400';
+  document.getElementById('header-view-title').textContent = VIEW_META[viewId].title;
+  document.getElementById('header-view-subtitle').textContent = VIEW_META[viewId].sub;
+  if (viewId === 'overview' && mainChartInstance) mainChartInstance.resize();
+  if (viewId === 'attribution' && attrBarChartInstance) attrBarChartInstance.resize();
+  if (viewId === 'calendar') renderCalendarViews();
+  if (viewId === 'ai') renderChatFeeds();
+  if (viewId === 'brokers') renderMt5View();
+}
+function toggleSidebar() {
+  const sb = document.getElementById('desktop-sidebar');
+  const labels = sb.querySelectorAll('.sidebar-label');
+  const collapsed = sb.classList.contains('w-20');
+  if (collapsed) { sb.classList.remove('w-20'); sb.classList.add('w-64'); labels.forEach(l => l.classList.remove('hidden')); }
+  else { sb.classList.remove('w-64'); sb.classList.add('w-20'); labels.forEach(l => l.classList.add('hidden')); }
+}
+function showToast(msg, variant = 'success') {
+  const stack = document.getElementById('toast-stack');
+  const el = document.createElement('div');
+  const map = { success:'border-emerald-500/40 text-emerald-300', info:'border-cyan-500/40 text-cyan-300', warn:'border-amber-500/40 text-amber-300' };
+  el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-[#0D121D] border ${map[variant]||map.success} shadow-2xl text-xs font-medium transition-all duration-300 translate-y-2 opacity-0`;
+  el.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span><span>${msg}</span>`;
+  stack.appendChild(el);
+  requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+  setTimeout(() => { el.classList.add('opacity-0','translate-y-2'); setTimeout(() => el.remove(), 300); }, 3000);
+}
+
+// =========================================================================
+// STATS ENGINE
+// =========================================================================
+function computeStats(dataset) {
+  const total = dataset.length;
+  const wins = dataset.filter(t => t.result === 'Win');
+  const losses = dataset.filter(t => t.result === 'Loss');
+  const bes = dataset.filter(t => t.result === 'Breakeven');
+  const wCount = wins.length, lCount = losses.length, beCount = bes.length, decided = wCount + lCount;
+  const winRateExclBE = decided > 0 ? (wCount / decided) * 100 : 0;
+  const winRateGross = total > 0 ? (wCount / total) * 100 : 0;
+  const lossRateExclBE = decided > 0 ? (lCount / decided) : 0;
+  const grossProfit = wins.reduce((a, t) => a + Math.max(0, t.netPnL), 0);
+  const grossLoss = Math.abs(losses.reduce((a, t) => a + Math.min(0, t.netPnL), 0));
+  const netPnL = dataset.reduce((a, t) => a + t.netPnL, 0);
+  const totalR = dataset.reduce((a, t) => a + t.realizedR, 0);
+  const avgWinDollar = wCount > 0 ? grossProfit / wCount : 0;
+  const avgLossDollar = lCount > 0 ? grossLoss / lCount : 0;
+  const avgWinR = wCount > 0 ? wins.reduce((a, t) => a + t.realizedR, 0) / wCount : 0;
+  const avgLossR = lCount > 0 ? Math.abs(losses.reduce((a, t) => a + t.realizedR, 0)) / lCount : 0;
+  const realizedRR = avgLossDollar > 0 ? avgWinDollar / avgLossDollar : (avgWinDollar > 0 ? avgWinDollar : 0);
+  const avgPlannedRR = total > 0 ? dataset.reduce((a, t) => a + (t.plannedRR || 2), 0) / total : 0;
+  const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : (grossProfit > 0 ? Infinity : 0);
+  const wrDec = winRateExclBE / 100;
+  const expectancyDollar = (wrDec * avgWinDollar) - (lossRateExclBE * avgLossDollar);
+  const expectancyR = (wrDec * avgWinR) - (lossRateExclBE * avgLossR);
+  let equity = startingBalance, peakEquity = startingBalance, maxDdDollar = 0, maxDdPct = 0;
+  let cumPnL = 0, peakCumPnL = 0, cumR = 0;
+  const equityPoints = [0], rPoints = [0], underwaterPoints = [0];
+  let maxWinStreak = 0, maxLossStreak = 0, curW = 0, curL = 0;
+  dataset.forEach(t => {
+    equity += t.netPnL; cumPnL += t.netPnL; cumR += t.realizedR;
+    if (equity > peakEquity) peakEquity = equity;
+    const ddDollar = peakEquity - equity;
+    const ddPct = peakEquity > 0 ? (ddDollar / peakEquity) * 100 : 0;
+    if (ddDollar > maxDdDollar) maxDdDollar = ddDollar;
+    if (ddPct > maxDdPct) maxDdPct = ddPct;
+    if (cumPnL > peakCumPnL) peakCumPnL = cumPnL;
+    underwaterPoints.push(-(peakCumPnL - cumPnL));
+    equityPoints.push(cumPnL); rPoints.push(parseFloat(cumR.toFixed(2)));
+    if (t.result === 'Win') { curW++; curL = 0; if (curW > maxWinStreak) maxWinStreak = curW; }
+    else if (t.result === 'Loss') { curL++; curW = 0; if (curL > maxLossStreak) maxLossStreak = curL; }
+  });
+  const currentDdDollar = peakEquity - equity;
+  const currentStreak = curW > 0 ? `${curW}W Active` : (curL > 0 ? `${curL}L Active` : 'Neutral');
+  return { total, wCount, lCount, beCount, winRateExclBE, winRateGross, grossProfit, grossLoss,
+    netPnL, totalR, avgWinDollar, avgLossDollar, avgWinR, avgLossR, realizedRR, avgPlannedRR,
+    profitFactor, expectancyDollar, expectancyR, maxDdDollar, maxDdPct, currentDdDollar,
+    maxWinStreak, maxLossStreak, currentStreak, equityPoints, rPoints, underwaterPoints };
+}
+function fmtMoney(v, plus = true) {
+  const abs = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (v > 0) return `${plus ? '+' : ''}$${abs}`;
+  if (v < 0) return `-$${abs}`;
+  return '$0.00';
+}
+function fmtMoneyCompact(v) {
+  const abs = Math.abs(Math.round(v)).toLocaleString('en-US');
+  if (v > 0) return `+$${abs}`; if (v < 0) return `-$${abs}`; return '$0';
+}
+function fmtR(v, plus = true) {
+  const abs = Math.abs(v).toFixed(2);
+  if (v > 0) return `${plus ? '+' : ''}${abs}R`; if (v < 0) return `-${abs}R`; return '0.00R';
+}
+
+// =========================================================================
+// REFRESH
+// =========================================================================
+function refreshAllViews() {
+  const stats = computeStats(trades);
+  const currentEquity = startingBalance + stats.netPnL;
+  const roiPct = startingBalance > 0 ? (stats.netPnL / startingBalance) * 100 : 0;
+
+  document.getElementById('sidebar-equity-val').textContent = fmtMoney(currentEquity, false);
+  const roiBadge = document.getElementById('sidebar-roi-badge');
+  roiBadge.textContent = `${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}%`;
+  roiBadge.className = `font-mono text-[10px] font-semibold tabular-nums ${roiPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+  document.getElementById('sidebar-trade-count').textContent = stats.total;
+  document.getElementById('sidebar-cal-wl').textContent = `${stats.wCount}W/${stats.lCount}L`;
+  document.getElementById('sidebar-broker-count').textContent = mt5Accounts.length;
+
+  const heroPnl = document.getElementById('hero-net-pnl');
+  heroPnl.textContent = fmtMoney(stats.netPnL);
+  heroPnl.className = `font-mono font-bold text-2xl sm:text-3xl tabular-nums ${stats.netPnL >= 0 ? 'text-white' : 'text-rose-400'}`;
+  const heroRoi = document.getElementById('hero-roi-pill');
+  heroRoi.textContent = `${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}% ROI`;
+  heroRoi.className = `px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold tabular-nums border ${roiPct >= 0 ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25' : 'bg-rose-500/15 text-rose-400 border-rose-500/25'}`;
+  document.getElementById('hero-total-r').textContent = fmtR(stats.totalR);
+  document.getElementById('hero-total-count').textContent = stats.total;
+  renderMiniSparkline(stats.equityPoints);
+
+  const pfVal = stats.profitFactor === Infinity ? '∞' : stats.profitFactor.toFixed(2);
+  document.getElementById('hero-pf-val').textContent = pfVal;
+  const pfBadge = document.getElementById('hero-pf-badge');
+  if (stats.profitFactor >= 1.5) {
+    pfBadge.textContent = 'INSTITUTIONAL > 1.5';
+    pfBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25';
+  } else {
+    pfBadge.textContent = 'SUB-OPTIMAL < 1.5';
+    pfBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/25';
+  }
+  const ringPct = Math.min(1, (stats.profitFactor === Infinity ? 3 : stats.profitFactor) / 3);
+  document.getElementById('hero-pf-ring').style.strokeDashoffset = 113.1 * (1 - ringPct);
+  document.getElementById('hero-gross-win').textContent = fmtMoney(stats.grossProfit);
+  document.getElementById('hero-gross-loss').textContent = `-$${Math.abs(stats.grossLoss).toFixed(0)}`;
+
+  document.getElementById('hero-win-rate').textContent = `${stats.winRateExclBE.toFixed(1)}%`;
+  document.getElementById('hero-gross-wr').textContent = `Gross: ${stats.winRateGross.toFixed(1)}%`;
+  document.getElementById('hero-wlbe-text').textContent = `${stats.wCount}W • ${stats.lCount}L • ${stats.beCount}BE`;
+  const wPct = stats.total > 0 ? (stats.wCount / stats.total) * 100 : 0;
+  const bePct = stats.total > 0 ? (stats.beCount / stats.total) * 100 : 0;
+  const lPct = stats.total > 0 ? (stats.lCount / stats.total) * 100 : 0;
+  document.getElementById('bar-seg-win').style.width = `${wPct}%`;
+  document.getElementById('bar-seg-be').style.width = `${bePct}%`;
+  document.getElementById('bar-seg-loss').style.width = `${lPct}%`;
+
+  const expEl = document.getElementById('hero-exp-dollar');
+  expEl.textContent = fmtMoney(stats.expectancyDollar);
+  expEl.className = `font-mono font-bold text-2xl sm:text-3xl tabular-nums ${stats.expectancyDollar >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+  document.getElementById('hero-exp-r').textContent = `(${fmtR(stats.expectancyR)})`;
+
+  document.getElementById('sec-realized-rr').textContent = `${stats.realizedRR.toFixed(2)} : 1`;
+  document.getElementById('sec-planned-rr').textContent = `Plan: 1:${stats.avgPlannedRR.toFixed(1)}`;
+  const rrShare = (stats.avgWinDollar + stats.avgLossDollar) > 0 ? (stats.avgWinDollar / (stats.avgWinDollar + stats.avgLossDollar)) * 100 : 50;
+  document.getElementById('rr-ratio-bar').style.width = `${rrShare}%`;
+  document.getElementById('sec-dd-dollar').textContent = `-${fmtMoney(stats.maxDdDollar, false)}`;
+  document.getElementById('sec-dd-pct').textContent = `(-${stats.maxDdPct.toFixed(2)}%)`;
+  const ddStat = document.getElementById('sec-dd-status');
+  if (stats.currentDdDollar <= 0.01) {
+    ddStat.textContent = 'AT EQUITY PEAK';
+    ddStat.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400';
+  } else {
+    ddStat.textContent = `-${fmtMoney(stats.currentDdDollar, false)} FROM PEAK`;
+    ddStat.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-400';
+  }
+  document.getElementById('sec-avg-win-d').textContent = fmtMoney(stats.avgWinDollar);
+  document.getElementById('sec-avg-win-r').textContent = fmtR(stats.avgWinR);
+  document.getElementById('sec-avg-loss-d').textContent = `-${fmtMoney(stats.avgLossDollar, false)}`;
+  document.getElementById('sec-avg-loss-r').textContent = `-${stats.avgLossR.toFixed(2)}R`;
+  document.getElementById('sec-max-win-streak').textContent = `${stats.maxWinStreak}W`;
+  document.getElementById('sec-max-loss-streak').textContent = `${stats.maxLossStreak}L`;
+  document.getElementById('sec-cur-streak').textContent = stats.currentStreak;
+
+  renderMainChart(stats);
+  renderCalendarViews();
+  renderRecentExecutionsFeed();
+  renderLedgerTable();
+  renderAttributionView();
+  renderDisciplineView(stats);
+  renderAiView(stats);
+  syncCsvTextarea();
+  if (document.getElementById('view-brokers').classList.contains('active')) renderMt5View();
+  lucide.createIcons();
+}
+
+function renderMiniSparkline(points) {
+  const svg = document.getElementById('hero-pnl-sparkline');
+  if (points.length < 2) { svg.innerHTML = ''; return; }
+  const min = Math.min(...points), max = Math.max(...points), range = (max - min) || 1;
+  const coords = points.map((v,i) => `${((i/(points.length-1))*80).toFixed(1)},${(28-((v-min)/range)*24).toFixed(1)}`).join(' ');
+  const col = points[points.length-1] >= 0 ? '#10B981' : '#F43F5E';
+  svg.innerHTML = `<polyline fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${coords}" />`;
+}
+
+// =========================================================================
+// CALENDAR
+// =========================================================================
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SHORT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function initCalendarDefaultMonth() {
+  if (trades.length > 0) {
+    const sorted = [...trades].map(t => t.date).sort();
+    const latest = sorted[sorted.length-1];
+    const [y, m] = latest.split('-').map(Number);
+    if (!isNaN(y) && !isNaN(m)) { calYear = y; calMonth = m-1; selectedCalendarDate = latest; return; }
+  }
+  const now = new Date();
+  calYear = now.getFullYear(); calMonth = now.getMonth();
+  selectedCalendarDate = now.toISOString().slice(0,10);
+}
+function jumpToLatestTradeMonth() { initCalendarDefaultMonth(); renderCalendarViews(); showToast(`Jumped to ${MONTH_NAMES[calMonth]} ${calYear}`, 'info'); }
+function changeCalendarMonth(delta) {
+  calMonth += delta;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  else if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendarViews();
+}
+function selectCalendarDate(dateStr) { selectedCalendarDate = dateStr; renderCalendarViews(); }
+function openExecutionModalWithDate() { openExecutionModal(); if (selectedCalendarDate) document.getElementById('inp-date').value = selectedCalendarDate; }
+
+function renderCalendarViews() {
+  const monthPrefix = `${calYear}-${String(calMonth+1).padStart(2,'0')}`;
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+
+  document.getElementById('full-cal-month-title').textContent = `${MONTH_NAMES[calMonth]} ${calYear}`;
+  document.getElementById('mini-cal-month-badge').textContent = `${SHORT_MONTHS[calMonth]} ${calYear}`;
+
+  const dayMap = {};
+  trades.filter(t => t.date && t.date.startsWith(monthPrefix)).forEach(t => {
+    if (!dayMap[t.date]) dayMap[t.date] = { trades:[], netPnL:0, totalR:0, wins:0, losses:0, bes:0 };
+    const d = dayMap[t.date];
+    d.trades.push(t); d.netPnL += t.netPnL; d.totalR += t.realizedR;
+    if (t.result === 'Win') d.wins++;
+    else if (t.result === 'Loss') d.losses++;
+    else d.bes++;
+  });
+
+  let greenDays = 0, redDays = 0;
+  let bestDay = { date:'—', pnl: -Infinity }, worstDay = { date:'—', pnl: Infinity };
+  Object.keys(dayMap).forEach(k => {
+    const i = dayMap[k];
+    if (i.netPnL > 0) greenDays++; else if (i.netPnL < 0) redDays++;
+    if (i.netPnL > bestDay.pnl) bestDay = { date:k, pnl:i.netPnL };
+    if (i.netPnL < worstDay.pnl) worstDay = { date:k, pnl:i.netPnL };
+  });
+  const monthStats = computeStats(trades.filter(t => t.date && t.date.startsWith(monthPrefix)));
+  const activeDays = greenDays + redDays;
+  const greenDayRate = activeDays > 0 ? (greenDays / activeDays) * 100 : 0;
+
+  const calNetEl = document.getElementById('cal-stat-net');
+  calNetEl.textContent = fmtMoney(monthStats.netPnL);
+  calNetEl.className = `text-lg font-bold mt-1 ${monthStats.netPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+  document.getElementById('cal-stat-r').textContent = `${fmtR(monthStats.totalR)} Total`;
+  document.getElementById('cal-stat-win-days').textContent = `${greenDays}W`;
+  document.getElementById('cal-stat-loss-days').textContent = `${redDays}L`;
+  document.getElementById('cal-stat-day-wr').textContent = `${greenDayRate.toFixed(0)}% Green Day Rate`;
+  document.getElementById('cal-stat-trade-wr').textContent = `${monthStats.winRateExclBE.toFixed(1)}%`;
+  document.getElementById('cal-stat-trade-wl').textContent = `${monthStats.wCount}W • ${monthStats.lCount}L • ${monthStats.beCount}BE`;
+  document.getElementById('cal-stat-best-day').textContent = bestDay.pnl === -Infinity ? '$0.00' : fmtMoney(bestDay.pnl);
+  document.getElementById('cal-stat-best-date').textContent = bestDay.date;
+  document.getElementById('cal-stat-worst-day').textContent = worstDay.pnl === Infinity ? '$0.00' : fmtMoney(worstDay.pnl);
+  document.getElementById('cal-stat-worst-date').textContent = worstDay.date;
+  document.getElementById('heatmap-green-days').textContent = `Winning Days: ${greenDays}`;
+  document.getElementById('heatmap-red-days').textContent = `Losing Days: ${redDays}`;
+  const miniNet = document.getElementById('mini-cal-net');
+  miniNet.textContent = `Month: ${fmtMoneyCompact(monthStats.netPnL)}`;
+  miniNet.className = `font-bold ${monthStats.netPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+  let fullCells = '', miniCells = '';
+  for (let i = 0; i < firstDay; i++) {
+    fullCells += `<div class="min-h-[82px] sm:min-h-[104px] rounded-xl bg-obsidian/40 border border-white/[0.03]"></div>`;
+    miniCells += `<div class="h-12 rounded-lg bg-obsidian/30"></div>`;
+  }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${monthPrefix}-${String(day).padStart(2,'0')}`;
+    const info = dayMap[dateStr];
+    const isSel = selectedCalendarDate === dateStr;
+    let cellStyle = 'bg-obsidian/80 border-white/[0.06] hover:border-white/[0.16] text-slate-400';
+    let pnlColor = 'text-slate-500';
+    let miniStyle = 'bg-obsidian/80 border-white/[0.05] text-slate-500 hover:border-white/[0.18]';
+    if (info) {
+      if (info.netPnL > 0) {
+        const intense = info.netPnL >= 600;
+        cellStyle = intense ? 'bg-emerald-500/20 border-emerald-400/50 hover:bg-emerald-500/25 text-white' : 'bg-emerald-500/12 border-emerald-500/35 hover:bg-emerald-500/20 text-white';
+        pnlColor = 'text-emerald-400';
+        miniStyle = intense ? 'bg-emerald-500/30 border-emerald-400/50 text-emerald-100' : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300';
+      } else if (info.netPnL < 0) {
+        const intense = info.netPnL <= -300;
+        cellStyle = intense ? 'bg-rose-500/20 border-rose-400/50 hover:bg-rose-500/25 text-white' : 'bg-rose-500/12 border-rose-500/35 hover:bg-rose-500/20 text-white';
+        pnlColor = 'text-rose-400';
+        miniStyle = intense ? 'bg-rose-500/30 border-rose-400/50 text-rose-100' : 'bg-rose-500/15 border-rose-500/35 text-rose-300';
+      } else {
+        cellStyle = 'bg-amber-500/12 border-amber-500/35 hover:bg-amber-500/20 text-white';
+        pnlColor = 'text-amber-400';
+        miniStyle = 'bg-amber-500/15 border-amber-500/35 text-amber-300';
+      }
+    }
+    const ring = isSel ? 'ring-2 ring-cyan-400 ring-offset-1 ring-offset-[#0D121D]' : '';
+    fullCells += `
+      <button onclick="selectCalendarDate('${dateStr}')" class="min-h-[82px] sm:min-h-[104px] rounded-xl border p-1.5 sm:p-2 text-left flex flex-col justify-between transition cursor-pointer ${cellStyle} ${ring}">
+        <span class="text-[10px] font-mono opacity-80">${day}</span>
+        ${info ? `<span class="text-[10px] sm:text-[11px] font-mono font-bold ${pnlColor} tabular-nums">${fmtMoneyCompact(info.netPnL)}</span>
+                  <span class="text-[9px] font-mono opacity-60">${info.trades.length}t</span>` : ''}
+      </button>`;
+    miniCells += `
+      <button onclick="selectCalendarDate('${dateStr}'); switchView('calendar');" class="h-12 rounded-lg border flex flex-col items-center justify-center transition cursor-pointer ${miniStyle} ${ring}">
+        <span class="text-[9px] font-mono">${day}</span>
+        ${info ? `<span class="text-[9px] font-mono font-bold tabular-nums">${fmtMoneyCompact(info.netPnL)}</span>` : ''}
+      </button>`;
+  }
+  document.getElementById('full-calendar-grid').innerHTML = fullCells;
+  document.getElementById('mini-calendar-grid').innerHTML = miniCells;
+
+  // Selected day panel
+  const daySel = dayMap[selectedCalendarDate];
+  document.getElementById('cal-day-panel-title').textContent = selectedCalendarDate || 'Select a Date';
+  if (daySel) {
+    document.getElementById('cal-day-panel-sub').textContent = `${daySel.trades.length} execution${daySel.trades.length>1?'s':''}`;
+    const netEl = document.getElementById('cal-day-panel-net');
+    netEl.textContent = fmtMoney(daySel.netPnL);
+    netEl.className = `px-2.5 py-1 rounded-xl font-mono text-xs font-bold tabular-nums ${daySel.netPnL >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`;
+    document.getElementById('cal-day-trades-list').innerHTML = daySel.trades.map(t => `
+      <div class="p-3 rounded-xl bg-obsidian border border-white/[0.08] flex items-center justify-between gap-2 text-xs font-mono">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-white">${t.asset}</span>
+            <span class="px-1.5 py-0.5 rounded text-[9px] ${t.direction === 'Long' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${t.direction}</span>
+            ${t.source === 'mt5' ? '<span class="px-1 py-0.5 rounded text-[8px] bg-cyan-500/15 text-cyan-400">MT5</span>' : ''}
+          </div>
+          <div class="text-[10px] text-slate-500 mt-0.5">${t.setup} · ${t.session}</div>
+        </div>
+        <div class="text-right">
+          <div class="font-bold ${t.netPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'} tabular-nums">${fmtMoneyCompact(t.netPnL)}</div>
+          <div class="text-[10px] text-slate-500 tabular-nums">${fmtR(t.realizedR)}</div>
+        </div>
+      </div>`).join('');
+  } else {
+    document.getElementById('cal-day-panel-sub').textContent = 'No executions on this date';
+    document.getElementById('cal-day-panel-net').textContent = '$0.00';
+    document.getElementById('cal-day-trades-list').innerHTML = `<div class="text-center text-xs text-slate-500 py-6">No trades logged for ${selectedCalendarDate}</div>`;
+  }
+}
+
+// =========================================================================
+// RECENT EXECUTIONS
+// =========================================================================
+function renderRecentExecutionsFeed() {
+  const recent = [...trades].sort((a,b) => (b.date||'').localeCompare(a.date||'')).slice(0,6);
+  document.getElementById('recent-trades-tbody').innerHTML = recent.map(t => `
+    <tr class="hover:bg-white/[0.02] transition">
+      <td class="py-2.5 pr-3 font-bold text-white">${t.asset}${t.source === 'mt5' ? ' <span class="text-[8px] text-cyan-400">MT5</span>' : ''}</td>
+      <td class="py-2.5 px-3 text-slate-400">${t.setup}</td>
+      <td class="py-2.5 px-3 text-slate-400">${t.session}</td>
+      <td class="py-2.5 px-3 text-right ${t.realizedR >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtR(t.realizedR)}</td>
+      <td class="py-2.5 pl-3 text-right font-bold ${t.netPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtMoneyCompact(t.netPnL)}</td>
+    </tr>`).join('');
+}
+
+// =========================================================================
+// LEDGER
+// =========================================================================
+function renderLedgerTable() {
+  const q = (document.getElementById('ledger-search-input').value || '').toLowerCase();
+  const fr = document.getElementById('filter-result').value;
+  const fs = document.getElementById('filter-session').value;
+  const fa = document.getElementById('filter-adherence').value;
+  const fsrc = document.getElementById('filter-source').value;
+  let rows = trades.filter(t => {
+    if (q && !(`${t.asset} ${t.setup} ${t.session} ${t.violationReason}`.toLowerCase().includes(q))) return false;
+    if (fr !== 'ALL' && t.result !== fr) return false;
+    if (fs !== 'ALL' && t.session !== fs) return false;
+    if (fa !== 'ALL' && t.ruleAdherence !== fa) return false;
+    if (fsrc !== 'ALL' && (t.source || 'manual') !== fsrc) return false;
+    return true;
+  });
+  rows.sort((a,b) => {
+    const k = ledgerSort.key;
+    let av = a[k], bv = b[k];
+    if (typeof av === 'string') { av = av.toLowerCase(); bv = (bv||'').toLowerCase(); }
+    if (av < bv) return ledgerSort.asc ? -1 : 1;
+    if (av > bv) return ledgerSort.asc ? 1 : -1;
+    return 0;
+  });
+  document.getElementById('ledger-showing-count').textContent = `Showing ${rows.length} of ${trades.length}`;
+  document.getElementById('ledger-full-tbody').innerHTML = rows.map(t => {
+    const srcBadge = t.source === 'mt5'
+      ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">MT5</span>'
+      : t.source === 'csv'
+      ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">CSV</span>'
+      : '<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-white/[0.06] text-slate-400 border border-white/[0.08]">MANUAL</span>';
+    return `
+    <tr class="hover:bg-white/[0.03] transition cursor-pointer">
+      <td class="py-2.5 px-4 text-slate-500">${typeof t.id === 'number' ? t.id : '—'}</td>
+      <td class="py-2.5 px-4 text-slate-300">${t.date}</td>
+      <td class="py-2.5 px-4 font-bold text-white">${t.asset}</td>
+      <td class="py-2.5 px-4"><span class="px-1.5 py-0.5 rounded text-[10px] ${t.direction === 'Long' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${t.direction}</span></td>
+      <td class="py-2.5 px-4 text-slate-300">${t.setup}</td>
+      <td class="py-2.5 px-4 text-slate-400">${t.session}</td>
+      <td class="py-2.5 px-4 text-right text-slate-300">$${t.riskAmount}</td>
+      <td class="py-2.5 px-4 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] ${t.result === 'Win' ? 'bg-emerald-500/15 text-emerald-400' : t.result === 'Loss' ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-400'}">${t.result}</span></td>
+      <td class="py-2.5 px-4 text-right ${t.realizedR >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtR(t.realizedR)}</td>
+      <td class="py-2.5 px-4 text-right font-bold ${t.netPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtMoney(t.netPnL)}</td>
+      <td class="py-2.5 px-4"><span class="px-1.5 py-0.5 rounded text-[10px] ${t.ruleAdherence === 'Yes' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${t.ruleAdherence === 'Yes' ? '✓ Clean' : '✗ ' + (t.violationReason||'Violation')}</span></td>
+      <td class="py-2.5 px-4 text-center">${srcBadge}</td>
+      <td class="py-2.5 px-4 text-center"><button onclick="deleteTrade(${typeof t.id === 'number' ? t.id : `'${t.id}'`})" class="p-1 rounded text-slate-500 hover:text-rose-400 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="13" class="text-center py-8 text-slate-500">No matching trades</td></tr>';
+  lucide.createIcons();
+}
+function sortLedger(key) {
+  if (ledgerSort.key === key) ledgerSort.asc = !ledgerSort.asc;
+  else { ledgerSort.key = key; ledgerSort.asc = false; }
+  renderLedgerTable();
+}
+function deleteTrade(id) {
+  trades = trades.filter(t => t.id !== id);
+  saveToStorage(); refreshAllViews();
+  showToast('Execution deleted', 'info');
+}
+
+// =========================================================================
+// ATTRIBUTION
+// =========================================================================
+function setAttributionGroup(g) {
+  attributionGroup = g;
+  ['setup','direction','day','session'].forEach(x => {
+    const btn = document.getElementById(`attr-btn-${x}`);
+    btn.className = x === g
+      ? 'px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.09] text-white cursor-pointer'
+      : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white cursor-pointer';
+  });
+  renderAttributionView();
+}
+function renderAttributionView() {
+  const keyMap = { setup:'setup', direction:'direction', day:'day', session:'session' };
+  const key = keyMap[attributionGroup];
+  const groups = {};
+  trades.forEach(t => {
+    const g = t[key] || '—';
+    if (!groups[g]) groups[g] = [];
+    groups[g].push(t);
+  });
+  const rows = Object.keys(groups).map(g => {
+    const stats = computeStats(groups[g]);
+    return { segment: g, stats };
+  }).sort((a,b) => b.stats.netPnL - a.stats.netPnL);
+
+  document.getElementById('attribution-tbody').innerHTML = rows.map(r => `
+    <tr class="hover:bg-white/[0.02] transition">
+      <td class="py-3 px-5 font-bold text-white">${r.segment}</td>
+      <td class="py-3 px-3 text-right text-slate-300">${r.stats.total}</td>
+      <td class="py-3 px-4">
+        <div class="flex items-center gap-2">
+          <div class="w-16 h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="bg-emerald-500 h-full" style="width:${r.stats.winRateExclBE}%"></div></div>
+          <span class="text-slate-300">${r.stats.winRateExclBE.toFixed(0)}%</span>
+        </div>
+      </td>
+      <td class="py-3 px-3 text-right ${r.stats.profitFactor >= 1.5 ? 'text-emerald-400' : r.stats.profitFactor >= 1 ? 'text-amber-400' : 'text-rose-400'}">${r.stats.profitFactor === Infinity ? '∞' : r.stats.profitFactor.toFixed(2)}</td>
+      <td class="py-3 px-3 text-right ${r.stats.expectancyR >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtR(r.stats.expectancyR)}</td>
+      <td class="py-3 px-5 text-right font-bold ${r.stats.netPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtMoney(r.stats.netPnL)}</td>
+    </tr>`).join('') || '<tr><td colspan="6" class="text-center py-8 text-slate-500">No trades</td></tr>';
+
+  const labels = rows.map(r => r.segment);
+  const data = rows.map(r => r.stats.netPnL);
+  const colors = data.map(v => v >= 0 ? 'rgba(16,185,129,0.7)' : 'rgba(244,63,94,0.7)');
+  if (attrBarChartInstance) attrBarChartInstance.destroy();
+  const ctx = document.getElementById('attributionBarChart').getContext('2d');
+  attrBarChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets: [{ label:'Net P&L', data, backgroundColor: colors, borderRadius: 6 }] },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:(c) => fmtMoney(c.parsed.y) } } },
+      scales:{
+        x:{ ticks:{ color:'#94A3B8', font:{ family:'JetBrains Mono', size:10 } }, grid:{ display:false } },
+        y:{ ticks:{ color:'#94A3B8', font:{ family:'JetBrains Mono', size:10 }, callback:v=>`$${v}` }, grid:{ color:'rgba(255,255,255,0.05)' } }
+      }
+    }
+  });
+}
+
+// =========================================================================
+// DISCIPLINE
+// =========================================================================
+function renderDisciplineView(stats) {
+  const clean = trades.filter(t => t.ruleAdherence === 'Yes');
+  const dirty = trades.filter(t => t.ruleAdherence === 'No');
+  const cleanStats = computeStats(clean);
+  const dirtyStats = computeStats(dirty);
+
+  document.getElementById('disc-yes-trades').textContent = `${clean.length} Executions`;
+  document.getElementById('disc-yes-pnl').textContent = fmtMoneyCompact(cleanStats.netPnL);
+  document.getElementById('disc-yes-r').textContent = fmtR(cleanStats.totalR);
+  document.getElementById('disc-yes-wr').textContent = `${cleanStats.winRateExclBE.toFixed(1)}%`;
+  document.getElementById('disc-yes-pf').textContent = cleanStats.profitFactor === Infinity ? '∞' : cleanStats.profitFactor.toFixed(2);
+
+  document.getElementById('disc-no-trades').textContent = `${dirty.length} Executions`;
+  document.getElementById('disc-no-pnl').textContent = fmtMoneyCompact(dirtyStats.netPnL);
+  document.getElementById('disc-no-r').textContent = fmtR(dirtyStats.totalR);
+  document.getElementById('disc-no-wr').textContent = `${dirtyStats.winRateExclBE.toFixed(1)}%`;
+
+  const tags = {};
+  dirty.forEach(t => { if (t.violationReason && t.violationReason !== 'None') tags[t.violationReason] = (tags[t.violationReason]||0) + 1; });
+  document.getElementById('violation-tag-breakdown').innerHTML = Object.entries(tags).map(([tag, n]) =>
+    `<span class="px-2 py-1 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[10px] font-mono text-rose-300">${tag} × ${n}</span>`
+  ).join('') || '<span class="text-[11px] text-slate-500">No violations recorded</span>';
+
+  // Simulator pills
+  const allViolationTags = Object.keys(tags);
+  document.getElementById('simulator-toggle-pills').innerHTML = allViolationTags.map(tag => {
+    const active = excludedViolationsInSim.has(tag);
+    return `<button onclick="toggleSimulatorFilter('${tag}')" class="px-3 py-1.5 rounded-lg text-[11px] font-mono transition cursor-pointer ${active ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-white/[0.05] text-slate-300 border border-white/[0.08] hover:bg-white/[0.1]'}">${active ? '✗' : '✓'} ${tag}</button>`;
+  }).join('') || '<span class="text-[11px] text-slate-500">No violation tags to filter</span>';
+
+  const simulated = trades.filter(t => !(t.ruleAdherence === 'No' && excludedViolationsInSim.has(t.violationReason)));
+  const simStats = computeStats(simulated);
+  document.getElementById('sim-actual-pnl').textContent = fmtMoney(stats.netPnL);
+  document.getElementById('sim-clean-pnl').textContent = fmtMoney(simStats.netPnL);
+  const delta = simStats.netPnL - stats.netPnL;
+  document.getElementById('sim-delta-pnl').textContent = `(${fmtMoney(delta)})`;
+  document.getElementById('sim-clean-wr').textContent = `${simStats.winRateExclBE.toFixed(1)}%`;
+  document.getElementById('sim-clean-pf').textContent = `PF: ${simStats.profitFactor === Infinity ? '∞' : simStats.profitFactor.toFixed(2)}`;
+
+  return { clean, dirty, cleanStats, dirtyStats };
+}
+function toggleSimulatorFilter(tag) {
+  if (excludedViolationsInSim.has(tag)) excludedViolationsInSim.delete(tag);
+  else excludedViolationsInSim.add(tag);
+  renderDisciplineView(computeStats(trades));
+}
+function resetSimulatorFilters() {
+  excludedViolationsInSim = new Set(trades.filter(t => t.ruleAdherence === 'No').map(t => t.violationReason));
+  renderDisciplineView(computeStats(trades));
+}
+
+// =========================================================================
+// AI CHAT — local rules engine (deterministic, no API key needed)
+// =========================================================================
+function initAiChatWelcome() {
+  const stats = computeStats(trades);
+  aiConversation = [
+    { role:'assistant', content:`Hi! I'm your QuantEdge copilot. I have live access to your ${stats.total} executions. Ask me about win rate, profit factor, expectancy, worst setups, or rule-violation costs.` }
+  ];
+  renderChatFeeds();
+}
+function clearAiChatHistory() { initAiChatWelcome(); showToast('Chat cleared', 'info'); }
+function renderChatFeeds() {
+  const feeds = [document.getElementById('main-ai-chat-feed'), document.getElementById('floating-ai-chat-feed')];
+  feeds.forEach((feed, i) => {
+    if (!feed) return;
+    feed.innerHTML = aiConversation.map(m => `
+      <div class="flex items-start gap-2.5 ${m.role === 'user' ? 'justify-end' : ''}">
+        ${m.role === 'assistant' ? `<div class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300 shrink-0"><i data-lucide="bot" class="w-3.5 h-3.5"></i></div>` : ''}
+        <div class="max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${m.role === 'user' ? 'bg-cyan-500/15 border border-cyan-500/30 text-cyan-100' : 'bg-obsidian border border-white/[0.08] text-slate-200'}">
+          ${m.content.replace(/\n/g, '<br>')}
+        </div>
+        ${m.role === 'user' ? `<div class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0"><i data-lucide="user" class="w-3.5 h-3.5"></i></div>` : ''}
+      </div>`).join('');
+    feed.scrollTop = feed.scrollHeight;
+  });
+  lucide.createIcons();
+}
+function generateAiResponse(question) {
+  const stats = computeStats(trades);
+  const q = question.toLowerCase();
+  if (q.includes('loss') || q.includes('audit')) {
+    const losses = trades.filter(t => t.result === 'Loss').sort((a,b) => a.netPnL - b.netPnL).slice(0,3);
+    return `Your worst losses:\n${losses.map(t => `• ${t.asset} ${t.setup} (${t.session}) → ${fmtMoney(t.netPnL)} [${t.violationReason}]`).join('\n')}\n\nPattern: ${losses.filter(t=>t.ruleAdherence==='No').length} of 3 were rule violations. Win rate on clean trades is ${computeStats(trades.filter(t=>t.ruleAdherence==='Yes')).winRateExclBE.toFixed(1)}% vs ${computeStats(trades.filter(t=>t.ruleAdherence==='No')).winRateExclBE.toFixed(1)}% on violations.`;
+  }
+  if (q.includes('expectancy') || q.includes('setup')) {
+    const groups = {};
+    trades.forEach(t => { groups[t.setup] = groups[t.setup] || []; groups[t.setup].push(t); });
+    const ranked = Object.entries(groups).map(([k, ts]) => ({ setup:k, s: computeStats(ts) })).sort((a,b) => b.s.expectancyR - a.s.expectancyR);
+    const top = ranked[0], bottom = ranked[ranked.length-1];
+    return `Highest expectancy setup: ${top.setup} → ${fmtR(top.s.expectancyR)} per trade (PF ${top.s.profitFactor === Infinity ? '∞' : top.s.profitFactor.toFixed(2)}, WR ${top.s.winRateExclBE.toFixed(0)}%)\n\nWeakest: ${bottom.setup} → ${fmtR(bottom.s.expectancyR)} (PF ${bottom.s.profitFactor === Infinity ? '∞' : bottom.s.profitFactor.toFixed(2)})`;
+  }
+  if (q.includes('violation') || q.includes('cost') || q.includes('rule')) {
+    const dirty = trades.filter(t => t.ruleAdherence === 'No');
+    const cost = dirty.reduce((s, t) => s + Math.min(0, t.netPnL), 0);
+    return `Rule violations cost you ${fmtMoney(cost)} across ${dirty.length} trades (${fmtR(dirty.reduce((s,t) => s + t.realizedR, 0))}).\n\nBreakdown:\n${Object.entries(dirty.reduce((acc, t) => { acc[t.violationReason] = (acc[t.violationReason]||0)+1; return acc; }, {})).map(([k,v]) => `• ${k}: ${v}`).join('\n')}\n\nIf you eliminated every violation, your net would rise from ${fmtMoney(stats.netPnL)} to ${fmtMoney(stats.netPnL - cost)} — a ${((Math.abs(cost)/Math.abs(stats.netPnL))*100).toFixed(0)}% improvement.`;
+  }
+  if (q.includes('summar') || q.includes('edge')) {
+    return `Your edge in 3 points:\n1. Win rate ${stats.winRateExclBE.toFixed(1)}% with PF ${stats.profitFactor === Infinity ? '∞' : stats.profitFactor.toFixed(2)} — ${stats.profitFactor >= 1.5 ? 'institutional grade' : 'needs improvement'}.\n2. Expectancy ${fmtR(stats.expectancyR)} per trade across ${stats.total} executions.\n3. ${stats.wMaxSuggestion || ''}Focus on eliminating ${trades.filter(t=>t.ruleAdherence==='No').length} violation trades — they drag your curve.`;
+  }
+  if (q.includes('week') || q.includes('plan')) {
+    const bestSession = Object.entries(trades.reduce((a,t) => { a[t.session] = a[t.session]||[]; a[t.session].push(t); return a; }, {})).map(([k,ts]) => ({ k, s: computeStats(ts) })).sort((a,b) => b.s.expectancyR - a.s.expectancyR)[0];
+    return `Next-week plan:\n• Trade only ${bestSession.k} session (best expectancy ${fmtR(bestSession.s.expectancyR)})\n• Risk 1R per trade — your avg loss is ${fmtR(-stats.avgLossR)}\n• Skip setups where you violated rules: ${[...new Set(trades.filter(t=>t.ruleAdherence==='No').map(t=>t.setup))].join(', ')}\n• Target: ${fmtMoney(stats.expectancyDollar * 5)} from 5 trades at current expectancy`;
+  }
+  return `Quick snapshot: ${stats.total} trades, ${stats.winRateExclBE.toFixed(1)}% win rate (excl BE), PF ${stats.profitFactor === Infinity ? '∞' : stats.profitFactor.toFixed(2)}, expectancy ${fmtR(stats.expectancyR)}. Try asking about: "audit my losses", "highest expectancy", "cost of violations", or "next week plan".`;
+}
+function handleMainChatSubmit(e) {
+  e.preventDefault();
+  const inp = document.getElementById('main-ai-chat-input');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  aiConversation.push({ role:'user', content:q });
+  renderChatFeeds();
+  setTimeout(() => {
+    aiConversation.push({ role:'assistant', content: generateAiResponse(q) });
+    renderChatFeeds();
+  }, 400);
+}
+function handleFloatingChatSubmit(e) {
+  e.preventDefault();
+  const inp = document.getElementById('floating-ai-chat-input');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  aiConversation.push({ role:'user', content:q });
+  renderChatFeeds();
+  setTimeout(() => {
+    aiConversation.push({ role:'assistant', content: generateAiResponse(q) });
+    renderChatFeeds();
+  }, 400);
+}
+function sendQuickPrompt(text) {
+  aiConversation.push({ role:'user', content: text });
+  renderChatFeeds();
+  setTimeout(() => {
+    aiConversation.push({ role:'assistant', content: generateAiResponse(text) });
+    renderChatFeeds();
+  }, 400);
+}
+function toggleFloatingChatDrawer(force) {
+  const d = document.getElementById('floating-chat-drawer');
+  if (typeof force === 'boolean') d.classList.toggle('hidden', !force);
+  else d.classList.toggle('hidden');
+  if (!d.classList.contains('hidden')) renderChatFeeds();
+}
+function renderAiView(stats) {
+  const recs = document.getElementById('ai-recommendations-container');
+  const clean = trades.filter(t => t.ruleAdherence === 'Yes');
+  const dirty = trades.filter(t => t.ruleAdherence === 'No');
+  const items = [
+    { icon:'trending-up', color:'emerald', title:'Profit Factor', body:`Your PF is ${stats.profitFactor === Infinity ? '∞' : stats.profitFactor.toFixed(2)} — ${stats.profitFactor >= 1.5 ? 'institutional grade. Keep current position sizing.' : 'below 1.5 threshold. Reduce size on low-expectancy setups.'}` },
+    { icon:'shield-alert', color:'rose', title:'Discipline Gap', body:`${dirty.length} of ${trades.length} trades violated rules. Clean trades: ${computeStats(clean).winRateExclBE.toFixed(0)}% WR. Violations: ${computeStats(dirty).winRateExclBE.toFixed(0)}% WR.` },
+    { icon:'zap', color:'cyan', title:'Edge Concentration', body:`Your expectancy is ${fmtR(stats.expectancyR)}/trade. Focus size on your top-performing setup and avoid sessions with negative expectancy.` }
+  ];
+  recs.innerHTML = items.map(i => `
+    <div class="saas-card rounded-xl p-4 border-${i.color}-500/20">
+      <div class="flex items-center gap-2 mb-2">
+        <div class="w-7 h-7 rounded-lg bg-${i.color}-500/15 border border-${i.color}-500/30 flex items-center justify-center text-${i.color}-400">
+          <i data-lucide="${i.icon}" class="w-3.5 h-3.5"></i>
+        </div>
+        <span class="font-display font-bold text-xs text-white">${i.title}</span>
+      </div>
+      <p class="text-[11px] text-slate-400 leading-relaxed">${i.body}</p>
+    </div>`).join('');
+  document.getElementById('ai-context-status').textContent = `Synced with ${stats.total} executions & live R-multiples`;
+}
+
+// =========================================================================
+// MAIN CHART
+// =========================================================================
+function setMainChartMode(mode) {
+  mainChartMode = mode;
+  ['equity','rmultiple'].forEach(m => {
+    document.getElementById(`chart-tab-${m}`).className = m === mode
+      ? 'px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-surfaceHover text-cyan-400 transition cursor-pointer'
+      : 'px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-white transition cursor-pointer';
+  });
+  renderMainChart(computeStats(trades));
+}
+function renderMainChart(stats) {
+  if (mainChartInstance) mainChartInstance.destroy();
+  const ctx = document.getElementById('mainTelemetryChart').getContext('2d');
+  const labels = stats.equityPoints.map((_, i) => i === 0 ? 'Start' : `#${i}`);
+  const data = mainChartMode === 'equity' ? stats.equityPoints : stats.rPoints;
+  const color = mainChartMode === 'equity' ? '#06B6D4' : '#6366F1';
+  const grad = ctx.createLinearGradient(0, 0, 0, 320);
+  grad.addColorStop(0, mainChartMode === 'equity' ? 'rgba(6,182,212,0.25)' : 'rgba(99,102,241,0.25)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  mainChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{ label: mainChartMode === 'equity' ? 'Equity' : 'Cumulative R', data, borderColor: color, backgroundColor: grad, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.35, fill: true }] },
+    options: {
+      responsive:true, maintainAspectRatio:false, interaction:{ intersect:false, mode:'index' },
+      plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:c => mainChartMode === 'equity' ? fmtMoney(c.parsed.y) : fmtR(c.parsed.y) } } },
+      scales:{
+        x:{ ticks:{ color:'#64748B', font:{ family:'JetBrains Mono', size:9 }, maxTicksLimit:12 }, grid:{ display:false } },
+        y:{ ticks:{ color:'#64748B', font:{ family:'JetBrains Mono', size:10 }, callback:v => mainChartMode === 'equity' ? `$${v}` : `${v}R` }, grid:{ color:'rgba(255,255,255,0.05)' } }
+      }
+    }
+  });
+}
+
+// =========================================================================
+// EXECUTION MODAL
+// =========================================================================
+function openExecutionModal() {
+  document.getElementById('execution-modal').classList.remove('hidden');
+  document.getElementById('inp-date').valueAsDate = new Date();
+}
+function closeExecutionModal() { document.getElementById('execution-modal').classList.add('hidden'); }
+function setFormDirection(d) {
+  document.getElementById('inp-direction').value = d;
+  document.getElementById('seg-dir-long').className = d === 'Long'
+    ? 'py-1.5 rounded-lg text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-pointer'
+    : 'py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white cursor-pointer';
+  document.getElementById('seg-dir-short').className = d === 'Short'
+    ? 'py-1.5 rounded-lg text-xs font-mono font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/30 cursor-pointer'
+    : 'py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white cursor-pointer';
+}
+function setFormResult(r) {
+  document.getElementById('inp-result').value = r;
+  ['win','loss','be'].forEach(x => {
+    const el = document.getElementById(`seg-res-${x}`);
+    const match = (r === 'Win' && x === 'win') || (r === 'Loss' && x === 'loss') || (r === 'Breakeven' && x === 'be');
+    el.className = match
+      ? `py-1.5 rounded-lg text-xs font-mono font-semibold ${x === 'win' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : x === 'loss' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'} cursor-pointer`
+      : 'py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white cursor-pointer';
+  });
+}
+function setFormAdherence(a) {
+  document.getElementById('inp-adherence').value = a;
+  document.getElementById('seg-adh-yes').className = a === 'Yes'
+    ? 'px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-400 cursor-pointer'
+    : 'px-3 py-1 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white cursor-pointer';
+  document.getElementById('seg-adh-no').className = a === 'No'
+    ? 'px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-rose-500/20 text-rose-400 cursor-pointer'
+    : 'px-3 py-1 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white cursor-pointer';
+  document.getElementById('violation-reason-wrapper').classList.toggle('hidden', a !== 'No');
+}
+function autoCalculateFormR() {
+  const risk = parseFloat(document.getElementById('inp-risk').value) || 1;
+  const pnl = parseFloat(document.getElementById('inp-pnl').value) || 0;
+  document.getElementById('inp-realized-r').value = (pnl / risk).toFixed(2);
+}
+function submitNewExecution(e) {
+  e.preventDefault();
+  const date = document.getElementById('inp-date').value;
+  const newTrade = {
+    id: Date.now(),
+    date, day: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(date).getDay()],
+    session: document.getElementById('inp-session').value,
+    asset: document.getElementById('inp-asset').value.toUpperCase(),
+    direction: document.getElementById('inp-direction').value,
+    setup: document.getElementById('inp-setup').value,
+    riskAmount: parseFloat(document.getElementById('inp-risk').value),
+    plannedRR: 2.0,
+    result: document.getElementById('inp-result').value,
+    netPnL: parseFloat(document.getElementById('inp-pnl').value),
+    realizedR: parseFloat(document.getElementById('inp-realized-r').value),
+    ruleAdherence: document.getElementById('inp-adherence').value,
+    violationReason: document.getElementById('inp-adherence').value === 'No' ? document.getElementById('inp-violation-reason').value : 'None',
+    source: 'manual',
+  };
+  trades.push(newTrade);
+  saveToStorage(); refreshAllViews(); closeExecutionModal();
+  showToast(`Logged ${newTrade.asset} ${newTrade.result}`, 'success');
+}
+
+// =========================================================================
+// CSV
+// =========================================================================
+function openCsvDrawer() {
+  syncCsvTextarea();
+  document.getElementById('csv-drawer-backdrop').classList.remove('hidden');
+  document.getElementById('csv-drawer').classList.remove('translate-x-full');
+}
+function closeCsvDrawer() {
+  document.getElementById('csv-drawer-backdrop').classList.add('hidden');
+  document.getElementById('csv-drawer').classList.add('translate-x-full');
+}
+function syncCsvTextarea() {
+  const header = 'id,date,day,session,asset,direction,setup,riskAmount,plannedRR,result,netPnL,realizedR,ruleAdherence,violationReason,source';
+  const rows = trades.map(t => [t.id,t.date,t.day,t.session,t.asset,t.direction,t.setup,t.riskAmount,t.plannedRR,t.result,t.netPnL,t.realizedR,t.ruleAdherence,t.violationReason,t.source||'manual'].join(','));
+  document.getElementById('bulk-csv-textarea').value = [header, ...rows].join('\n');
+}
+function exportTradesCSV() {
+  const blob = new Blob([document.getElementById('bulk-csv-textarea').value], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'quantedge_trades.csv'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV exported', 'success');
+}
+function importBulkCSV() {
+  const text = document.getElementById('bulk-csv-textarea').value.trim();
+  if (!text) return;
+  const lines = text.split('\n').filter(l => l.trim());
+  const header = lines[0].split(',').map(h => h.trim());
+  const rows = lines.slice(1).map(line => {
+    const cells = line.split(',');
+    const o = {};
+    header.forEach((h, i) => o[h] = cells[i]);
+    return {
+      id: isNaN(parseInt(o.id)) ? Date.now()+Math.random() : parseInt(o.id),
+      date: o.date, day: o.day || ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(o.date).getDay()],
+      session: o.session, asset: o.asset, direction: o.direction, setup: o.setup,
+      riskAmount: parseFloat(o.riskAmount) || 250,
+      plannedRR: parseFloat(o.plannedRR) || 2,
+      result: o.result,
+      netPnL: parseFloat(o.netPnL) || 0,
+      realizedR: parseFloat(o.realizedR) || 0,
+      ruleAdherence: o.ruleAdherence || 'Yes',
+      violationReason: o.violationReason || 'None',
+      source: 'csv',
+    };
+  });
+  trades = rows;
+  saveToStorage(); refreshAllViews(); closeCsvDrawer();
+  showToast(`Imported ${rows.length} trades`, 'success');
+}
+
+// =========================================================================
+// MT5 SYNC
+// =========================================================================
+function loadMt5Accounts() {
+  try { mt5Accounts = JSON.parse(localStorage.getItem(MT5_ACCOUNTS_KEY) || '[]'); }
+  catch { mt5Accounts = []; }
+  document.getElementById('sidebar-broker-count').textContent = mt5Accounts.length;
+}
+function saveMt5Accounts() {
+  localStorage.setItem(MT5_ACCOUNTS_KEY, JSON.stringify(mt5Accounts));
+  document.getElementById('sidebar-broker-count').textContent = mt5Accounts.length;
+}
+function openMt5ConnectModal() {
+  document.getElementById('mt5-connect-modal').classList.remove('hidden');
+  document.getElementById('mt5-connect-error').classList.add('hidden');
+  ['mt5-inp-label','mt5-inp-login','mt5-inp-password','mt5-inp-server'].forEach(id => document.getElementById(id).value = '');
+  setTimeout(() => document.getElementById('mt5-inp-label').focus(), 50);
+}
+function closeMt5ConnectModal() { document.getElementById('mt5-connect-modal').classList.add('hidden'); }
+function togglePasswordVisibility(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  const isPwd = inp.type === 'password';
+  inp.type = isPwd ? 'text' : 'password';
+  btn.innerHTML = `<i data-lucide="${isPwd ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>`;
+  lucide.createIcons();
+}
+function setMt5SubmitLoading(loading) {
+  const btn = document.getElementById('mt5-connect-submit');
+  btn.disabled = loading;
+  btn.querySelector('.btn-label').textContent = loading ? 'Validating…' : 'Validate & Connect';
+  btn.querySelector('.btn-icon').classList.toggle('hidden', loading);
+  btn.querySelector('.btn-spinner').classList.toggle('hidden', !loading);
+  btn.classList.toggle('opacity-70', loading);
+}
+function showMt5Error(code, message) {
+  const box = document.getElementById('mt5-connect-error');
+  const icon = code === 'INVALID_CREDENTIALS' ? 'key-round'
+    : code === 'WRONG_SERVER' ? 'server-crash'
+    : code === 'TERMINAL_OFFLINE' ? 'plug-zap'
+    : code === 'INVESTOR_NOT_ALLOWED' ? 'shield-x'
+    : 'alert-circle';
+  box.className = 'rounded-xl px-3 py-2.5 text-[11px] font-mono border bg-rose-500/10 border-rose-500/30 text-rose-300 flex items-start gap-2';
+  box.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0 mt-0.5"></i>
+    <div><div class="font-bold">${code}</div><div class="opacity-80 mt-0.5">${message}</div></div>`;
+  box.classList.remove('hidden');
+  lucide.createIcons();
+}
+async function submitMt5Connect(e) {
+  e.preventDefault();
+  const payload = {
+    label: document.getElementById('mt5-inp-label').value.trim(),
+    login: parseInt(document.getElementById('mt5-inp-login').value, 10),
+    investor_password: document.getElementById('mt5-inp-password').value,
+    server: document.getElementById('mt5-inp-server').value.trim(),
+  };
+  setMt5SubmitLoading(true);
+  document.getElementById('mt5-connect-error').classList.add('hidden');
+  try {
+    const res = await fetch(`${MT5_API_BASE}/accounts/mt5`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = body.detail || { code: 'UNKNOWN', message: 'Unknown error' };
+      showMt5Error(err.code || 'UNKNOWN', err.message || res.statusText);
+      return;
+    }
+    mt5Accounts.push(body); saveMt5Accounts();
+    closeMt5ConnectModal();
+    showToast(`Connected ${body.label} (login ${body.login})`, 'success');
+    await syncAccount(body.id, { silent: false });
+    renderMt5View(); switchView('brokers');
+  } catch (err) {
+    showMt5Error('NETWORK', 'Could not reach the journal backend at ' + MT5_API_BASE);
+  } finally {
+    setMt5SubmitLoading(false);
+  }
+}
+async function syncAccount(accountId, { silent = true } = {}) {
+  const acc = mt5Accounts.find(a => a.id === accountId);
+  if (!acc) return;
+  try {
+    const res = await fetch(`${MT5_API_BASE}/accounts/${accountId}/sync`, { method: 'POST' });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = body.detail || { code: 'SYNC_FAILED', message: 'Sync failed' };
+      acc.last_sync_ok = false;
+      acc.last_sync_error = `${err.code}: ${err.message}`;
+      saveMt5Accounts();
+      if (!silent) showToast(`Sync failed: ${err.code}`, 'warn');
+      renderMt5View();
+      return;
+    }
+    await pullAccountTrades(accountId);
+    acc.last_synced_at = new Date().toISOString();
+    acc.last_sync_ok = true;
+    acc.last_sync_error = null;
+    saveMt5Accounts();
+    if (!silent) showToast(`Synced ${body.synced ?? 0} trades`, 'success');
+    renderMt5View();
+  } catch {
+    if (!silent) showToast('Network error during sync', 'warn');
+  }
+}
+async function pullAccountTrades(accountId) {
+  const res = await fetch(`${MT5_API_BASE}/accounts/${accountId}/trades`);
+  if (!res.ok) return;
+  const remoteTrades = await res.json();
+  const seen = new Set(trades.filter(t => t.source === 'mt5' && t.account_id === accountId).map(t => t.broker_trade_id));
+  let added = 0;
+  for (const r of remoteTrades) {
+    if (seen.has(r.broker_trade_id)) continue;
+    const closeDate = r.close_time ? new Date(r.close_time) : new Date(r.open_time);
+    const pnl = Number(r.pnl);
+    const derivedResult = pnl > 0.01 ? 'Win' : pnl < -0.01 ? 'Loss' : 'Breakeven';
+    const riskGuess = Math.abs(pnl) || 100;
+    trades.push({
+      id: `mt5-${accountId}-${r.broker_trade_id}`,
+      broker_trade_id: r.broker_trade_id,
+      account_id: accountId,
+      source: 'mt5',
+      date: closeDate.toISOString().slice(0,10),
+      day: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][closeDate.getDay()],
+      session: 'NY',
+      asset: r.symbol,
+      direction: r.direction === 'buy' ? 'Long' : 'Short',
+      setup: 'MT5-Synced',
+      riskAmount: riskGuess,
+      plannedRR: 2.0,
+      result: derivedResult,
+      netPnL: pnl,
+      realizedR: Number((pnl / riskGuess).toFixed(2)),
+      ruleAdherence: 'Yes',
+      violationReason: 'None',
+      status: r.status,
+    });
+    added++;
+  }
+  if (added > 0) { saveToStorage(); refreshAllViews(); }
+}
+function renderMt5View() {
+  const grid = document.getElementById('mt5-accounts-grid');
+  const empty = document.getElementById('mt5-empty-state');
+  const banner = document.getElementById('mt5-sync-banner');
+  const errors = mt5Accounts.filter(a => a.last_sync_ok === false);
+  if (errors.length > 0) {
+    banner.className = 'rounded-xl border px-4 py-3 text-xs font-mono flex items-center justify-between gap-3 bg-rose-500/10 border-rose-500/30 text-rose-300';
+    banner.innerHTML = `<span class="flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4"></i>${errors.length} account(s) failed to sync: ${errors[0].last_sync_error}</span>
+      <button onclick="syncAllAccounts()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-[10px] cursor-pointer">Retry All</button>`;
+    banner.classList.remove('hidden');
+  } else banner.classList.add('hidden');
+
+  if (mt5Accounts.length === 0) {
+    grid.innerHTML = ''; empty.classList.remove('hidden');
+    lucide.createIcons(); return;
+  }
+  empty.classList.add('hidden');
+  grid.innerHTML = mt5Accounts.map(a => {
+    const ok = a.last_sync_ok !== false;
+    const synced = a.last_synced_at ? new Date(a.last_synced_at).toLocaleString() : 'never';
+    const tradeCount = trades.filter(t => t.account_id === a.id && t.source === 'mt5').length;
+    const pnl = trades.filter(t => t.account_id === a.id && t.source === 'mt5').reduce((s,t) => s + t.netPnL, 0);
+    return `
+    <div class="saas-card saas-card-interactive rounded-2xl p-5 flex flex-col gap-3">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h3 class="font-display font-bold text-sm text-white truncate">${a.label}</h3>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold ${ok ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}">${ok ? 'SYNCED' : 'ERROR'}</span>
+          </div>
+          <p class="text-[11px] font-mono text-slate-400 mt-0.5">${a.login} · ${a.server}</p>
+        </div>
+        <button onclick="confirmRemoveAccount(${a.id})" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-white/[0.06] cursor-pointer shrink-0"><i data-lucide="unlink" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 py-2 border-y border-white/[0.06]">
+        <div><div class="text-[10px] text-slate-500 font-sans">Trades</div><div class="font-mono font-bold text-white text-sm tabular-nums">${tradeCount}</div></div>
+        <div><div class="text-[10px] text-slate-500 font-sans">Net P&L</div><div class="font-mono font-bold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'} text-sm tabular-nums">${fmtMoneyCompact(pnl)}</div></div>
+        <div><div class="text-[10px] text-slate-500 font-sans">Last Sync</div><div class="font-mono text-[10px] text-slate-300 tabular-nums">${synced}</div></div>
+      </div>
+      ${!ok ? `<div class="text-[10px] font-mono text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-lg px-2.5 py-1.5">${a.last_sync_error}</div>` : ''}
+      <div class="flex items-center gap-2">
+        <button onclick="syncAccount(${a.id}, {silent:false})" class="flex-1 px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-[11px] font-mono font-semibold text-cyan-300 flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="refresh-cw" class="w-3 h-3"></i> Sync Now
+        </button>
+        <button onclick="filterLedgerByAccount(${a.id})" class="flex-1 px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-[11px] font-mono text-slate-300 flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="table-2" class="w-3 h-3"></i> View Trades
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+  lucide.createIcons();
+}
+function filterLedgerByAccount(accountId) {
+  switchView('ledger');
+  document.getElementById('ledger-search-input').value = '';
+  document.getElementById('filter-source').value = 'mt5';
+  renderLedgerTable();
+  showToast(`Filtered to MT5 trades`, 'info');
+}
+async function syncAllAccounts() {
+  for (const a of mt5Accounts) await syncAccount(a.id, { silent: true });
+  renderMt5View();
+  showToast('All accounts synced', 'success');
+}
+async function confirmRemoveAccount(accountId) {
+  const acc = mt5Accounts.find(a => a.id === accountId);
+  if (!acc) return;
+  if (!confirm(`Disconnect "${acc.label}"? This removes imported MT5 trades from the journal.`)) return;
+  try { await fetch(`${MT5_API_BASE}/accounts/${accountId}`, { method: 'DELETE' }); } catch {}
+  mt5Accounts = mt5Accounts.filter(a => a.id !== accountId);
+  trades = trades.filter(t => !(t.source === 'mt5' && t.account_id === accountId));
+  saveMt5Accounts(); saveToStorage(); refreshAllViews(); renderMt5View();
+  showToast(`Disconnected ${acc.label}`, 'info');
+}
+function startMt5AutoSync() {
+  if (mt5SyncTimer) clearInterval(mt5SyncTimer);
+  mt5SyncTimer = setInterval(async () => {
+    for (const a of mt5Accounts) await syncAccount(a.id, { silent: true });
+  }, 5 * 60 * 1000);
+}
+</script>
+</body>
+</html>
